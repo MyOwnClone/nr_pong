@@ -1,0 +1,1 @@
+python game/game.py --black-white-edge

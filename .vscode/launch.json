@@ -1,0 +1,146 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Linear and bounce",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/linear_and_bounce.py",
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Client",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "client.py",
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "client",
+                "order": 1
+            }
+        },
+        {
+            "name": "DS scatter",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "ds_scatter.py",
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "viewer",
+                "order": 1
+            }
+        },
+        {
+            "name": "DS viewer",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "ds_viewer.py",
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "viewer",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game - Sample ball physics",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "args": ["--phys"],
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game - Test",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "args": ["--test"],
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game - Sample Pix - Gradient",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "args": ["--gradient"],
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game - Sample Pix - Gradient Near Edges",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "args": ["--gradient-edge"],
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game - Sample Pix - Black And White",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "args": ["--black-white"],
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+        {
+            "name": "Game - Sample Pix - Black And White Near Edges",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "game/game.py",
+            "args": ["--black-white-edge"],
+            "console": "integratedTerminal",
+            "presentation": {
+                "hidden": false,
+                "group": "game",
+                "order": 1
+            }
+        },
+    ]
+}

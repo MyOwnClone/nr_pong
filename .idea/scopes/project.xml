@@ -1,0 +1,3 @@
+<component name="DependencyValidationManager">
+  <scope name="project" pattern="!file[nr_pong_2]:dataset//*&amp;&amp;!file[nr_pong_2]:.vscode//*&amp;&amp;!file[nr_pong_2]:models/*&amp;&amp;!file[nr_pong]:.vscode//*&amp;&amp;!file[nr_pong]:.idea//*" />
+</component>

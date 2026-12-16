@@ -1,0 +1,7 @@
+/__pycache__/**
+**/__pycache__/**
+/models/*
+/phys/checkpoints/*
+/phys/models/*
+/phys/wandb/*
+/pix/models/*

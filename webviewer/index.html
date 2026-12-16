@@ -1,0 +1,338 @@
+<!--  
+resources:
+- https://duckduckgo.com/?q=onnx+js+how+to+use+inline+in+html&ia=web  
+- https://github.com/onnx/onnx/discussions/6935
+- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js/blob/master/debug_demo/debug.html
+- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js/blob/master/full_demo/index.html
+- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js/blob/master/full_demo/script.js
+- https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html
+- https://josh.earth/2023/04/15/canvas_scale_smooth
+-->
+
+<html>
+    <head>
+        <title>NrPong Webviewer</title>        
+    </head>
+    <body>
+        <canvas
+            class="canvas elevation"
+            id="canvas"
+            width="64"
+            height="64">
+        <style type='text/css'>
+            /* https://josh.earth/2023/04/15/canvas_scale_smooth */
+            canvas {
+                width:  640px;
+                height: 640px;
+                image-rendering: optimizeQuality;
+                border: 1px solid black;
+            }
+        </style>
+        </canvas>
+        <div>   
+            left paddle y: <label id="left_paddle_y_label"></label><input type="range" min="50" max="350" value="0" class="slider" id="left_paddle_y_slider" style="writing-mode: vertical-lr;">
+            right paddle y: <label id="right_paddle_y_label"></label><input type="range" min="50" max="350" value="0" class="slider" id="right_paddle_y_slider" style="writing-mode: vertical-lr;"><br>
+            ball x:<label id="ball_x_label"></label><input type="range" min="10" max="390" value="0" class="slider" id="ball_x_slider">
+            ball y:<label id="ball_y_label"></label><input type="range" min="10" max="390" value="0" class="slider" id="ball_y_slider" style="writing-mode: vertical-lr;"><br>
+            paused: <input id="paused_checkbox" type="checkbox"/>
+            left paddle mode: <select id="left_paddle_mode"><option value="static">static</option><option value="follow">follow</option></select><br>
+            right paddle mode: <select id="right_paddle_mode"><option value="static">static</option><option value="follow">follow</option><option value="player">player</option></select><br>
+        </div>        
+        <script src="3rdparty/ort.min.js"></script> <!-- Onnx Runtime for neural network inference -->
+        <script>
+            const canvas = document.getElementById("canvas");
+            const ball_x_slider = document.getElementById("ball_x_slider");
+            const ball_x_label = document.getElementById("ball_x_label");
+            const ball_y_slider = document.getElementById("ball_y_slider");
+            const ball_y_label = document.getElementById("ball_y_label");
+            const left_paddle_y_slider = document.getElementById("left_paddle_y_slider");
+            const left_paddle_y_label = document.getElementById("left_paddle_y_label");
+            const right_paddle_y_slider = document.getElementById("right_paddle_y_slider");
+            const right_paddle_y_label = document.getElementById("right_paddle_y_label");
+            const paused_checkbox = document.getElementById("paused_checkbox");
+            const left_paddle_mode = document.getElementById("left_paddle_mode");
+            const right_paddle_mode = document.getElementById("right_paddle_mode");
+
+            const canvasCtx = canvas.getContext("2d");
+            const rendererModelName = "models/nr_pong_renderer.onnx";
+            const physicsModelName = "models/nr_pong_physics.onnx";
+            var renderingInferenceSession    = null;
+            var physicsInferenceSession    = null;
+            var renderingWidth      = 64;
+            var renderingHeight     = 64;
+            var targetFramerate     = 60;
+            var targetRefreshInterval = 1000 / targetFramerate;
+            const maxPosition = 400;
+            const renderingModelInputRows    = 2;
+            const renderingModelInputCols    = 2;
+            const pixelRange        = 255;
+            const ball_diameter     = 65;
+            const useInputs         = false;
+            const simulationEnabled = true;
+            const margin = 20;
+            const paddleSpeed = 3;
+
+            var renderingModelInputArray    = new Float32Array(renderingModelInputRows*renderingModelInputCols);
+            var renderingModelInputTensor = new ort.Tensor('float32', renderingModelInputArray, [1, 1, renderingModelInputCols, renderingModelInputRows]);
+
+            var ballMin = 10;
+            var ballMax = 390;
+            var paddleMin = 50;
+            var paddleMax = 350;
+
+            var sequence_length = 10;
+            var n_physics_inputs = 7;
+
+            var gameState = {
+                left_paddle_y   : 200,
+                right_paddle_y  : 200,
+                ball_x          : 200,
+                ball_y          : 200,
+                bounced_01      : 0,
+                dir_x           : -1,
+                dir_y           : -1,
+            }
+
+            var runningSequence = null;
+
+            ball_x_slider.value = gameState.ball_x;
+            ball_y_slider.value = gameState.ball_y;
+            left_paddle_y_slider.value = gameState.left_paddle_y;
+            right_paddle_y_slider.value = gameState.right_paddle_y;
+
+            function stateToSequenceItem(gameState) {
+                return [
+                    gameState.left_paddle_y / maxPosition,
+                    gameState.right_paddle_y / maxPosition,
+                    gameState.ball_x / maxPosition,
+                    gameState.ball_y / maxPosition,
+                    gameState.bounced_01,
+                    (gameState.dir_x + 1)/2, // (-1, 1) -> (0, 1)
+                    (gameState.dir_y + 1)/2, // (-1, 1) -> (0, 1)
+                ];
+            }
+
+            function prepareRunningSequence(gameState)
+            {
+                var result = new Float32Array(sequence_length*n_physics_inputs);
+
+                var templateRow = stateToSequenceItem(gameState);
+
+                for (var row = 0; row < sequence_length; row++)
+                {
+                    for (var col = 0; col < n_physics_inputs; col++)
+                        result[col+row*n_physics_inputs] = templateRow[col];
+                }
+
+                return result;
+            }
+
+            async function reset()
+            {
+                const minBall = ball_diameter/2+margin;
+                const maxBall = maxPosition-ball_diameter/2-margin;
+
+                gameState.left_paddle_y = paddleMin + Math.random()*(paddleMax-paddleMin);
+                gameState.right_paddle_y = paddleMin + Math.random()*(paddleMax-paddleMin);
+                gameState.ball_x = minBall + Math.random()*(maxBall-minBall);
+                gameState.ball_y = minBall + Math.random()*(maxBall-minBall);
+                runningSequence = prepareRunningSequence(gameState);                             
+            }
+            
+
+            function clamp(value, min, max)
+            {
+                return Math.min(Math.max(value, min), max);
+            }
+
+            async function initInferenceSession(model_name)
+            {
+                var session = await ort.InferenceSession.create(model_name, { executionProviders: ['cpu'] });
+                if (session === null)
+                    console.error("Error creating session for ", model_name, " model");
+                else
+                    console.log("Model ", model_name," loaded.");
+
+                return session;
+            }
+
+            async function initRenderingSession()
+            {
+                renderingInferenceSession = await initInferenceSession(rendererModelName);
+            }
+
+            async function initPhysicsSession()
+            {
+                physicsInferenceSession = await initInferenceSession(physicsModelName);
+                console.log(physicsInferenceSession);
+            }
+
+            async function initialize()
+            {
+                await initRenderingSession();  // load rendering model
+                await initPhysicsSession(); // load physics model
+                await reset(gameState);
+
+                async function tick()
+                {
+                    await handleInputs(gameState);
+                    await updateGame(gameState);         
+                    await renderGame(gameState);
+                }
+
+                // each targetRefreshInterval ms, call updateGame() and renderGame()
+                setInterval(tick, targetRefreshInterval);
+            }
+
+            async function processPaddles(gameState)
+            {
+                // handle left paddle
+                /*if (left_paddle_mode.value == "static")
+                    return;*/
+                if (left_paddle_mode.value == "follow")
+                {
+                    if (gameState.left_paddle_y < gameState.ball_y)
+                        gameState.left_paddle_y += paddleSpeed;
+
+                    if (gameState.left_paddle_y > gameState.ball_y)
+                        gameState.left_paddle_y -= paddleSpeed;
+                }
+
+                // handle right paddle
+                /*if (right_paddle_mode.value == "static")
+                    return;*/
+                if (right_paddle_mode.value == "follow")
+                {
+                    if (gameState.right_paddle_y < gameState.ball_y)
+                        gameState.right_paddle_y += paddleSpeed;
+
+                    if (gameState.right_paddle_y > gameState.ball_y)
+                        gameState.right_paddle_y -= paddleSpeed;
+                }
+                if (right_paddle_mode.value == "player")
+                {
+                    gameState.right_paddle_y    = clamp(right_paddle_y_slider.value, paddleMin, paddleMax);
+                }
+            }
+
+            async function updateGame(gameState)
+            {
+                if (!simulationEnabled || paused_checkbox.checked)
+                    return;
+
+                await processPaddles(gameState);
+
+                const physicsModelInputTensor = new ort.Tensor('float32', runningSequence, [1, sequence_length, n_physics_inputs]);   
+                const modelInputFeeds = {'x': physicsModelInputTensor};
+                const outputMap     = await physicsInferenceSession.run(modelInputFeeds);
+
+                var outputTensor = outputMap.linear;
+                var outputArr = outputTensor.cpuData;
+
+                // clamp all outputArr values
+                for (var col = 0; col < n_physics_inputs; col++)
+                {
+                    outputArr[col] = clamp(outputArr[col], 0.0, 1.0);
+                }
+
+                outputArr[0] = gameState.left_paddle_y / maxPosition;
+                outputArr[1] = gameState.right_paddle_y / maxPosition;
+
+                gameState.ball_x = outputArr[2]*maxPosition;
+                gameState.ball_y = outputArr[3]*maxPosition;
+                gameState.bounced_01 = Math.round(outputArr[4]);
+                gameState.dir_x = (outputArr[5] * 2) -1;
+                gameState.dir_y = (outputArr[6] * 2) -1;
+
+                // update UI
+                ball_x_slider.value             = gameState.ball_x;   
+                ball_x_label.innerText   = Math.round(gameState.ball_x);
+                ball_y_slider.value             = gameState.ball_y;   
+                ball_y_label.innerText   = Math.round(gameState.ball_y);
+                left_paddle_y_slider.value      = gameState.left_paddle_y;   
+                left_paddle_y_label.innerText   = Math.round(gameState.left_paddle_y);
+                right_paddle_y_slider.value     = gameState.right_paddle_y;
+                right_paddle_y_label.innerText   = Math.round(gameState.right_paddle_y);
+                right_paddle_y_label.innerText   = Math.round(gameState.right_paddle_y);
+
+                // rebuild the running sequence so it now includes model output as last row and first row is removed
+             
+                var newRunningSequence = new Float32Array(sequence_length*n_physics_inputs);
+                for (var row = 0; row < sequence_length-1; row++)
+                {
+                    for (var col = 0; col < n_physics_inputs; col++)
+                    {
+                        // newRunningSequence row n has values of runningSequence row n+1
+                        newRunningSequence[col + row*n_physics_inputs] = runningSequence[col + (row+1)*n_physics_inputs];
+                    }
+                }
+
+                // last row of newRunningSequence now includes predicted values
+                var lastRow = sequence_length-1;
+                for (var col = 0; col < n_physics_inputs; col++)
+                {
+                    newRunningSequence[col + lastRow*n_physics_inputs] = outputArr[col];
+                }
+
+                runningSequence = newRunningSequence;
+
+                if ((gameState.ball_x < ball_diameter/2) || (gameState.ball_x > maxPosition-ball_diameter/2))
+                {
+                    await reset();
+                }
+            }
+
+            async function handleInputs(gameState)
+            {
+                // we need to clamp control values so the positions do not go out of bounds of training dataset                
+
+                if (useInputs)
+                {
+                    gameState.ball_x            = clamp(ball_x_slider.value, ballMin, ballMax);
+                    gameState.ball_y            = clamp(ball_y_slider.value, ballMin, ballMax);
+                    gameState.left_paddle_y     = clamp(left_paddle_y_slider.value, paddleMin, paddleMax);
+                    gameState.right_paddle_y    = clamp(right_paddle_y_slider.value, paddleMin, paddleMax);
+                }
+            }
+
+            async function renderGame(gameState) 
+            {
+                // 2*2, shape [1, 1, 2, 2] (batch dimension = 1, time dimension = 1, 2 rows, 2 cols) we just need 4 values
+                renderingModelInputArray[0]       = gameState.left_paddle_y  / maxPosition;
+                renderingModelInputArray[1]       = gameState.right_paddle_y / maxPosition;
+                renderingModelInputArray[2]       = gameState.ball_x / maxPosition;
+                renderingModelInputArray[3]       = gameState.ball_y / maxPosition;
+
+                const modelInputFeeds = {'x': renderingModelInputTensor}; // name must match pytorch model forward() argument name
+                
+                if (renderingInferenceSession === null)
+                    return;
+
+                const outputMap     = await renderingInferenceSession.run(modelInputFeeds);                
+                var imageDataHandle = canvasCtx.createImageData(renderingWidth, renderingHeight);
+                var targetDataPtr   = imageDataHandle.data;
+                var sourceDataPtr   = outputMap.tanh.cpuData;
+
+
+                // pixel blitting, RGB->RGBA
+                for (var col = 0; col < renderingWidth; col++)
+                {
+                    for (var row = 0; row < renderingHeight; row++)
+                    {
+                        var targetAddr = (col + row*renderingWidth)*4;  // 4 channels per pixel
+                        var sourceAddr = (col + row*renderingWidth)*3;  // 3 channels per pixel
+                        targetDataPtr[targetAddr + 0] = sourceDataPtr[sourceAddr+0]*pixelRange;
+                        targetDataPtr[targetAddr + 1] = sourceDataPtr[sourceAddr+1]*pixelRange;
+                        targetDataPtr[targetAddr + 2] = sourceDataPtr[sourceAddr+2]*pixelRange;
+                        targetDataPtr[targetAddr + 3] = pixelRange; // no transparency
+                    }
+                }
+
+                // swap canvas contents
+                canvasCtx.putImageData( imageDataHandle, 0, 0 );
+            }
+
+            initialize();                        
+        </script>        
+    </body>
+</html>
