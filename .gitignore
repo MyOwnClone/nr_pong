@@ -5,3 +5,4 @@
 /phys/models/*
 /phys/wandb/*
 /pix/models/*
+train.log
