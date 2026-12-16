@@ -2,7 +2,7 @@ import common_train
 import matplotlib.pyplot as plt
 
 print(f"Loading dataset...")
-all_samples = common_train.load_samples_from_csv("../../data/nr_pong_v4/phys/v19", verbose=True)
+all_samples = common_train.load_samples_from_csv("../monolith/data/nr_pong_v4/phys/v19", verbose=True)
 
 x_positions = []
 y_positions = []

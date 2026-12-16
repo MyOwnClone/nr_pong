@@ -22,7 +22,7 @@ window = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Phys DS viewer")
 frame_per_sec = pygame.time.Clock()
 
-all_samples = common_train.load_samples_from_csv("../../data/nr_pong_v4/phys/v18", verbose=True)
+all_samples = common_train.load_samples_from_csv("../monolith/data/nr_pong_v4/phys/v18", verbose=True)
 
 print(f"{len(all_samples):_}")
 

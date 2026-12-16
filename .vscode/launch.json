@@ -5,18 +5,6 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Linear and bounce",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "game/linear_and_bounce.py",
-            "console": "integratedTerminal",
-            "presentation": {
-                "hidden": false,
-                "group": "game",
-                "order": 1
-            }
-        },
-        {
             "name": "Client",
             "type": "debugpy",
             "request": "launch",
