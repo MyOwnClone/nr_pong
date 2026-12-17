@@ -116,6 +116,12 @@ def parse_args() -> Namespace:
     return args
 
 def main()->None:
+    if GameSettings.randomize_seed:
+        GameSettings.random_seed = time.time()
+
+    random.seed(GameSettings.random_seed)
+
+
     # parse CLI arguments
     args = parse_args()
 

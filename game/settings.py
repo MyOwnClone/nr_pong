@@ -80,6 +80,9 @@ class GameSettings:
 
     # randomisatiom
     randomize_on_reset      : bool          = True
+    random_seed             : int           = 42
+    randomize_seed          : bool          = False
+
 
     render_fonts            : bool          = False
 
