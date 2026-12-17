@@ -76,11 +76,7 @@ def save_as_csv(filename : str, append : bool, values : list)->None:
         f.write(','.join([str(value) for value in values]))
         f.write("\n")
 
-def save_pix_sample(folder : str, state, surface : pygame.Surface)->tuple[str, str]:
-    # Linux: 
-    # 1M samples took 44M, GameMode.RANDOMIZE and RenderingMode.GRADIENT
-    # 2M samples took 97M, GameMode.RANDOMIZE and RenderingMode.BLACK_AND_WHITE, running in parallel with 4 other sampling processes(3 pix, one phys)
-    # 2M samples took 97M, GameMode.RANDOMIZE_NEAR_EDGES and RenderingMode.BLACK_AND_WHITE, running in parallel with 4 other sampling processes(3 pix, one phys)
+def save_pix_sample(folder : str, state, surface : pygame.Surface)->tuple[str, str]:    
     screenshot_filename = save_screenshot(surface, "", os.path.join(folder, "screenshots"), ".png")
     values = state.get_pix_field_values()
     values[-1] = os.path.basename(screenshot_filename)
@@ -88,11 +84,7 @@ def save_pix_sample(folder : str, state, surface : pygame.Surface)->tuple[str, s
     save_as_csv(csv_filename, append=True, values=values)
     return csv_filename, screenshot_filename
 
-def save_phys_sample(folder : str, state)->tuple[str, str]:
-    # Linux: 
-    # 10M samples took 33m, only phys/ball samples were generated, with BLACK_AND_WHITE rendering
-    # 12M samples took 48m, in parallel with 4 pix sampling processes
-    # Windows: generating 10M samples took 50m
+def save_phys_sample(folder : str, state)->tuple[str, str]:    
     values = state.get_phys_field_values()
     csv_filename = os.path.join(folder, "samples.csv")
     save_as_csv(csv_filename, append=True, values=values)
