@@ -1,5 +1,4 @@
 import json
-import os
 import json
 import sys
 from dataclasses import dataclass, asdict

@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from enum import Enum
 from tkinter import VERTICAL, Scale
 from typing import Type
-from enum import IntEnum
 
 import torch
 
