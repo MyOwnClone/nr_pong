@@ -15,6 +15,9 @@
   &quot;associatedIndex&quot;: 7
 }</component>
   <component name="ProjectId" id="3LF3SJt4Gi17yWOH08BkjyL748k" />
+  <component name="ProjectViewFrontendState">
+    <option name="autoscrollFromSource" value="true" />
+  </component>
   <component name="ProjectViewState">
     <option name="autoscrollFromSource" value="true" />
     <option name="hideEmptyMiddlePackages" value="true" />
@@ -27,7 +30,7 @@
     "Python.Game.executor": "Run",
     "Python.Linear and bounce.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "last_opened_file_path": "/home/tomas/work/monolith/code/nr_pong/phys/phys_data.py",
+    "last_opened_file_path": "/home/tomas/work/nr_pong",
     "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
     "settings.editor.selected.configurable": "preferences.general"
   }

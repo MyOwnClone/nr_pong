@@ -47,10 +47,10 @@ class Window(Frame):
         self.pack(fill=BOTH, expand=1)
         self.img                = Label(self, image=self.render_image(), width=self.params.canvas_size, height=self.params.canvas_size)
         self.img.pack(side=tk.TOP)
-        self.left_slider        = create_slider(self.params, self.master, "left paddle",    self.params.default_left,   tk.LEFT,    from_value=PADDLE_HEIGHT // 2,  max_value=params.render_max_value - PADDLE_HEIGHT // 2)
-        self.right_slider       = create_slider(self.params, self.master, "right paddle",   self.params.default_right,  tk.RIGHT,   from_value=PADDLE_HEIGHT // 2,  max_value=params.render_max_value - PADDLE_HEIGHT // 2, callback=self.player_slider_discretization if params.player_paddle_mode == PaddleMode.PLAYER and params.player_paddle_discrete else None)
-        self.ball_x_slider      = create_slider(self.params, self.master, "ball x",         self.params.default_ball_x, tk.BOTTOM,  from_value=0,                   max_value=params.render_max_value, orient=HORIZONTAL, pady=100 )
-        self.ball_y_slider      = create_slider(self.params, self.master, "ball y",         self.params.default_ball_y, tk.BOTTOM,  from_value=0,                   max_value=params.render_max_value, orient=VERTICAL, pady=0, )
+        self.left_slider        = create_slider(self.params, self.master, "left paddle",    self.params.default_left,   tk.LEFT,    from_value=PADDLE_HEIGHT // 2,  max_value=params.max_pos_value - PADDLE_HEIGHT // 2)
+        self.right_slider       = create_slider(self.params, self.master, "right paddle",   self.params.default_right,  tk.RIGHT,   from_value=PADDLE_HEIGHT // 2,  max_value=params.max_pos_value - PADDLE_HEIGHT // 2, callback=self.player_slider_discretization if params.player_paddle_mode == PaddleMode.PLAYER and params.player_paddle_discrete else None)
+        self.ball_x_slider      = create_slider(self.params, self.master, "ball x",         self.params.default_ball_x, tk.BOTTOM,  from_value=0,                   max_value=params.max_pos_value, orient=HORIZONTAL, pady=100 )
+        self.ball_y_slider      = create_slider(self.params, self.master, "ball y",         self.params.default_ball_y, tk.BOTTOM,  from_value=0,                   max_value=params.max_pos_value, orient=VERTICAL, pady=0, )
         self.reset_btn          = Button(self, text="Reset", command=self.reset)
         self.reset_btn.pack(side=tk.BOTTOM)
         self.pause_btn          = Button(self, text="Pause/Unpause", command=self.toggle_pause)
@@ -89,7 +89,7 @@ class Window(Frame):
                                     right_paddle_y  = random.randint(PADDLE_HEIGHT//2, SCREEN_HEIGHT-PADDLE_HEIGHT//2),
                                     ball_x          = random.randint(BALL_DIAMETER//2 + MARGIN, SCREEN_WIDTH-BALL_DIAMETER//2-MARGIN),
                                     ball_y          = random.randint(BALL_DIAMETER//2 + MARGIN, SCREEN_HEIGHT-BALL_DIAMETER//2-MARGIN),
-                                    max_position    = self.params.render_max_value
+                                    max_position    = self.params.max_pos_value
                                 )
         else:
             self.pix_state      = pix_data.InputSample(
@@ -97,11 +97,11 @@ class Window(Frame):
                                     right_paddle_y  = self.params.default_right, 
                                     ball_x          = self.params.default_ball_x, 
                                     ball_y          = self.params.default_ball_y, 
-                                    max_position    = self.params.render_max_value                                
+                                    max_position    = self.params.max_pos_value
                                 )
 
         self.input_sequence = get_phys_state(self.params.separation_length, phys_data.DatasetSample_V4(
-            max_position    = self.params.sim_max_value,
+            max_position    = self.params.max_pos_value,
             left_paddle_y   = self.pix_state.left_paddle_y,
             right_paddle_y  = self.pix_state.right_paddle_y,
             ball_x          = self.pix_state.ball_x,
@@ -161,8 +161,8 @@ class Window(Frame):
             if len(self.past_positions) > 0:
                 # render ball_position
                 # pos scaled by canvas size
-                ball_x_canvas = (self.pix_state.ball_x/self.params.render_max_value)*self.params.canvas_size
-                ball_y_canvas = (self.pix_state.ball_y/self.params.render_max_value)*self.params.canvas_size
+                ball_x_canvas = (self.pix_state.ball_x/self.params.max_pos_value)*self.params.canvas_size
+                ball_y_canvas = (self.pix_state.ball_y/self.params.max_pos_value)*self.params.canvas_size
                 draw_img.text((ball_x_canvas, ball_y_canvas), text=f"{self.pix_state.ball_x},{self.pix_state.ball_y}", fill="black")
 
                 # render paddle positions
@@ -170,8 +170,8 @@ class Window(Frame):
                 right_paddle_y = self.pix_state.right_paddle_y   
 
                 # pos scaled by canvas size             
-                left_paddle_y_canvas = (self.pix_state.left_paddle_y/self.params.render_max_value) * self.params.canvas_size
-                right_paddle_y_canvas = (self.pix_state.right_paddle_y/self.params.render_max_value) * self.params.canvas_size
+                left_paddle_y_canvas = (self.pix_state.left_paddle_y/self.params.max_pos_value) * self.params.canvas_size
+                right_paddle_y_canvas = (self.pix_state.right_paddle_y/self.params.max_pos_value) * self.params.canvas_size
 
                 # paddles
                 draw_img.text((0, left_paddle_y_canvas), text=f"0,{left_paddle_y}", fill="black")
@@ -200,31 +200,35 @@ class Window(Frame):
                 raise RuntimeError("Unknown mode!")
 
         # save past positions for trajectory drawing
-        ball_x_to_save = (self.pix_state.ball_x/self.params.render_max_value)*self.params.canvas_size
-        ball_y_to_save = (self.pix_state.ball_y/self.params.render_max_value)*self.params.canvas_size
+        ball_x_to_save = (self.pix_state.ball_x/self.params.max_pos_value)*self.params.canvas_size
+        ball_y_to_save = (self.pix_state.ball_y/self.params.max_pos_value)*self.params.canvas_size
         self.past_positions.append((ball_x_to_save, ball_y_to_save))
 
-        # make left paddle follow
-        if self.params.npc_paddle_mode == PaddleMode.FOLLOW:            
-            self.pix_state.left_paddle_y = self.pix_state.ball_y
-            if self.pix_state.left_paddle_y < PADDLE_HEIGHT//2:
-                self.pix_state.left_paddle_y = PADDLE_HEIGHT//2
-            if self.pix_state.left_paddle_y > self.params.render_max_value - PADDLE_HEIGHT//2:
-                self.pix_state.left_paddle_y = self.params.render_max_value - PADDLE_HEIGHT//2
-        else:
-            self.pix_state.left_paddle_y = self.left_slider.get()
-
-        # update the right paddle
-        if self.params.player_paddle_mode == PaddleMode.FOLLOW:            
-            self.pix_state.right_paddle_y = self.pix_state.ball_y
-            if self.pix_state.right_paddle_y < PADDLE_HEIGHT//2:
-                self.pix_state.right_paddle_y = PADDLE_HEIGHT//2
-            if self.pix_state.right_paddle_y > self.params.render_max_value - PADDLE_HEIGHT//2:
-                self.pix_state.right_paddle_y = self.params.render_max_value - PADDLE_HEIGHT//2
-        else:
-            self.pix_state.right_paddle_y = self.right_slider.get()
+        # update paddles or make them follow ball
+        self.pix_state.left_paddle_y = self.get_paddle_pos(is_npc=True)
+        self.pix_state.right_paddle_y = self.get_paddle_pos(is_npc=False)
 
         self.got_reset = False
+
+
+    def get_paddle_pos(self, is_npc:bool = True):
+        paddle_y = self.pix_state.left_paddle_y if is_npc else self.pix_state.right_paddle_y
+        paddle_mode = self.params.npc_paddle_mode if is_npc else self.params.player_paddle_mode
+
+        if paddle_mode == PaddleMode.FOLLOW:
+            if paddle_y < self.pix_state.ball_y:
+                paddle_y += PADDLE_SPEED
+            if paddle_y > self.pix_state.ball_y:
+                paddle_y -= PADDLE_SPEED
+            if paddle_y < PADDLE_HEIGHT // 2:
+                paddle_y = PADDLE_HEIGHT // 2
+            if paddle_y > self.params.max_pos_value - PADDLE_HEIGHT // 2:
+                paddle_y = self.params.max_pos_value - PADDLE_HEIGHT // 2
+        else:
+            paddle_y = self.left_slider.get() if is_npc else self.right_slider.get()
+
+        return paddle_y
+
 
     def render(self):
         img_data = self.render_image()
@@ -256,7 +260,7 @@ class Window(Frame):
         # save the model prediction as most recent item
         self.input_sequence[-1] = physics_model_out[0]
 
-        max_value = self.params.sim_max_value
+        max_value = self.params.max_pos_value
 
         # denormalize outputs from NN
         ball_x      = int(physics_model_out[0][FeatureIdx.BALL_X].item() * max_value)
@@ -308,7 +312,7 @@ class Window(Frame):
         # do NN simulation
         physics_model_out       = self.physics_model(self.input_sequence.unsqueeze(0).to(self.device)).to(self.device)
 
-        max_value = self.params.sim_max_value
+        max_value = self.params.max_pos_value
 
         ball_x      = int(physics_model_out[0][FeatureIdx.BALL_X].item() * max_value)
         ball_y      = int(physics_model_out[0][FeatureIdx.BALL_Y].item() * max_value)

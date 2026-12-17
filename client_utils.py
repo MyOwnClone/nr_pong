@@ -36,8 +36,10 @@ class Params:
     in_channels             : int                   = 1
     rendering_model_cls     : Type                  = PixelShuffler_64  #NrPongPixModelV10_64_Modular #NrPongPixModelV9_64_Modular # NrPongPixModelV2 #  # NrPongPixModelV2 # NrPongPixModelV1
 
+    # shared runtime parameters
+    max_pos_value           : int                   = 400
+
     # rendering parameters
-    render_max_value        : int                   = 400
     framerate               : int                   = 60
     refresh_interval_ms     : int                   = 1000//framerate
     canvas_size             : int                   = 600
@@ -53,12 +55,11 @@ class Params:
     always_on_top           : bool                  = False
 
     # simulation settings
-    sim_max_value           : int                   = 400
     simulation_mode         : SimulationMode        = SimulationMode.NN # NN, DETERMINISTIC or NONE: if you set this to NONE and wanna control even the left paddle, you need to set npc_paddle_mode to NonPlayerPaddleMode.NONE
     print_simulation_updates: bool                  = False
     random_reset_position   : bool                  = True
     npc_paddle_mode         : PaddleMode            = PaddleMode.FOLLOW #FOLLOW # NonPlayerPaddleMode.NONE
-    player_paddle_mode      : PaddleMode            = PaddleMode.PLAYER
+    player_paddle_mode      : PaddleMode            = PaddleMode.FOLLOW
 
     # inputs
     player_paddle_discrete: bool                    = False
