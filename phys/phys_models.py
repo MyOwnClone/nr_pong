@@ -537,13 +537,3 @@ class NrPongPhysRNN(nn.Module):
         out = self.linear(out[:, -1])        
         #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
-
-
-class NrPongPhysLSTM_Sigmoid(NrPongPhysLSTMLin):
-    def forward(self, x):
-        out,_ = self.lstm(x)
-        out = F.tanh(out)
-        out = self.linear(out[:, -1])
-        #out = F.sigmoid(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
-        return out
