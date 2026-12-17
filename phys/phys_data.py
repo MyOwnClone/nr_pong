@@ -1,11 +1,8 @@
 from enum import IntEnum
-import os
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 import torch
 from torch.utils.data.dataset import Dataset
-
-import common_utils
 
 
 @dataclass
