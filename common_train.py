@@ -343,10 +343,14 @@ def split_samples(samples:list, train_fraction : float = 0.8, shuffle:bool = Tru
     train_sample_count, _   = int(len(samples)*train_fraction), int(len(samples)*(1-train_fraction))
 
     train_samples           = samples[:train_sample_count]
-    train_samples.reset_index(inplace=True)
+
+    if not isinstance(train_samples, list):
+        train_samples.reset_index(inplace=True)
 
     test_samples            = samples[train_sample_count:]
-    test_samples.reset_index(inplace=True)
+
+    if not isinstance(test_samples, list):
+        test_samples.reset_index(inplace=True)
 
     print(f"List dataset split: {first_name}: {len(train_samples):_}, {second_name}: {len(test_samples):_}")
 

@@ -6,3 +6,6 @@
 /phys/wandb/*
 /pix/models/*
 train.log
+/dataset/*
+/pix/wandb/*
+/pix/checkpoints/*

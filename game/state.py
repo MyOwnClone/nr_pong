@@ -208,7 +208,6 @@ class GameState:
             "right_paddle_y", 
             "ball_x", 
             "ball_y", 
-            "max_position",
             "screenshot_filename"
             ]
 
@@ -218,7 +217,6 @@ class GameState:
             self.paddles[1].center[1],     # "right_paddle_y"
             self.ball.center[0],           # "ball_x"
             self.ball.center[1],           # "ball_y"
-            GameSettings.max_position,          # "max_position"
             ""                                  # "screenshot_filename"
             ]
 
