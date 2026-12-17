@@ -242,8 +242,6 @@ class GameState:
 
             "dir_changed",
 
-            "max_position",
-
             "got_reset_01",
             "bounced_01",
 
@@ -255,8 +253,8 @@ class GameState:
         ball_xy = local_history.pop()
 
         result = [
-            self.paddles[0].center[1],  # "left_paddle_y"
-            self.paddles[1].center[1],  # "right_paddle_y"
+            self.paddles[0].center[1],      # "left_paddle_y"
+            self.paddles[1].center[1],      # "right_paddle_y"
 
             ball_xy[0],                     # ball_x"
             ball_xy[1],                     # ball_y"
@@ -268,8 +266,6 @@ class GameState:
             int(self.right_lost),           # "right_lost",
 
             int(self.ball.dir_changed),     # "dir_changed",
-
-            GameSettings.max_position,      # "max_position"
             
             int(self.got_reset_01),         # "got_reset_01"
             int(self.bounced_01),           # "bounced_01"

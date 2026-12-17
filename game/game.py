@@ -8,9 +8,13 @@ import pprint
 
 import pygame
 
+import os, sys
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+import common_utils
+
 import state
 import utils
-from phys.phys_settings import SCREEN_WIDTH, SCREEN_HEIGHT
+from phys.phys_settings import SCREEN_WIDTH, SCREEN_HEIGHT, MAX_POS_VALUE
 from settings import GameSettings, Color, RenderingMode, PaddleMode, get_dataset_folder_name, GameMode, get_mean_paddle_speed
 from argparse import ArgumentParser, Namespace
 
@@ -186,10 +190,12 @@ def main()->None:
     if GameSettings.sample_state_and_pix:
         pix_header_filename = os.path.join(pix_dataset_path, "header.csv")
         utils.save_as_csv(filename=pix_header_filename, append=False, values=game_state.get_pix_field_names())
+        common_utils.save_metadata(os.path.join(pix_dataset_path, "metadata.json"), common_utils.Metadata(max_pos_value=MAX_POS_VALUE))
 
     if GameSettings.sample_ball:
         phys_header_filename = os.path.join(phys_dataset_path, "header.csv")
         utils.save_as_csv(filename=phys_header_filename, append=False, values=game_state.get_phys_field_names())
+        common_utils.save_metadata(os.path.join(phys_dataset_path, "metadata.json"), common_utils.Metadata(max_pos_value=MAX_POS_VALUE))
 
     ball_x_min, ball_x_max, ball_y_min, ball_y_max = 1000,0,1000,0
     paused = False

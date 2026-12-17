@@ -1,5 +1,8 @@
 import json
+import os
+import json
 import sys
+from dataclasses import dataclass, asdict
 from typing import Dict
 
 import torch
@@ -28,3 +31,11 @@ def load_dict_from_file(filename:str)->Dict:
     lines = "\n".join(lines)
 
     return json.loads(lines)
+
+@dataclass
+class Metadata:
+    max_pos_value             : int       = 0
+
+
+def save_metadata(filename, metadata):
+    save_dict_to_file(asdict(metadata), filename)

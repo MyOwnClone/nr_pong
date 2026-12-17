@@ -4,8 +4,11 @@
 # python client.py
 
 import copy
+import json
 import tkinter as tk
 import warnings
+
+import common_utils
 warnings.simplefilter(action='ignore', category=FutureWarning)
 from tkinter import *
 
@@ -389,6 +392,8 @@ if __name__ == "__main__":
     # initialize app and device
     app_params= Params()
     inference_device = torch.accelerator.current_accelerator() if torch.accelerator.is_available() else "cpu"
+
+    app_params.max_pos_value = common_utils.load_dict_from_file("metadata.json")[""]
 
     print(f"Device: {inference_device}")
     print(f"Loading models...")

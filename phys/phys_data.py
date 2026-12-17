@@ -133,18 +133,3 @@ class NrPongPhysDataset_V4(Dataset):
         result.pop() # remove the prediction
             
         return torch.stack(result), prediction
-
-
-@dataclass
-class Metadata:
-    x_max_value             : int       = 0
-
-
-def save_metadata(hyperparams, max_value):
-    metadata = Metadata()
-
-    metadata.x_max_value = int(max_value)
-
-    # save metadata
-    common_utils.save_dict_to_file(asdict(metadata), os.path.join("..", hyperparams.metadata_filename))
-    print(f"max_value = {max_value}")

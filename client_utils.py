@@ -37,7 +37,7 @@ class Params:
     rendering_model_cls     : Type                  = PixelShuffler_64  #NrPongPixModelV10_64_Modular #NrPongPixModelV9_64_Modular # NrPongPixModelV2 #  # NrPongPixModelV2 # NrPongPixModelV1
 
     # shared runtime parameters
-    max_pos_value           : int                   = 400
+    max_pos_value           : int                   = 400 # value is decided during dataset generation
 
     # rendering parameters
     framerate               : int                   = 60
