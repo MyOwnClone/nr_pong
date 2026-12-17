@@ -5,6 +5,8 @@
 - 1M samples took 44M, GameMode.RANDOMIZE and RenderingMode.GRADIENT
 - 2M samples took 97M, GameMode.RANDOMIZE and RenderingMode.BLACK_AND_WHITE, running in parallel with 4 other sampling processes(3 pix, one phys)
 - 2M samples took 97M, GameMode.RANDOMIZE_NEAR_EDGES and RenderingMode.BLACK_AND_WHITE, running in parallel with 4 other sampling processes(3 pix, one phys)
+- 17.12. 2026 - 2M samples - grad - Saved 2_001_000 samples, 0d, 1h, 29m, 12s since start, filenames: dataset/pix/randomized_grad/samples.csv dataset/pix/randomized_grad/screenshots/2001000.png , scores: left 0, right: 0, paddle collided: 0, paddle lost: 0, reset count: 2001001, paddle mode stats: {}, mean frames between restarts: 0, mean paddle speed: 0.00
+- 17.12. 2026 - 500k samples - grad near edges - Saved 502_000 samples, 0d, 0h, 21m, 49s since start, filenames: dataset/pix/randomized_near_edges_grad/samples.csv dataset/pix/randomized_near_edges_grad/screenshots/502000.png , scores: left 0, right: 0, paddle collided: 0, paddle lost: 0, reset count: 502001, paddle mode stats: {}, mean frames between restarts: 0, mean paddle speed: 0.00
 
 # phys samples export stats:
 - 20.9.2026: Saved 2_000_000 samples, 0d, 9h, 29m, 40s since start, filenames:   dataset/phys/samples.csv

@@ -313,9 +313,6 @@ def train(hyperparams: Hyperparams):
     plt.plot(bounced01_hist, label="bounced?")
     plt.show()
 
-    # save metadata
-    phys_data.save_metadata(hyperparams, max_value)
-
     # create model
     if str(hyperparams.model_cls).find("BN") > 0: # has batch norm? set sep length
         original_model, model = common_train.create_model(
