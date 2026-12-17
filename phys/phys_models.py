@@ -4,108 +4,6 @@ from torch.nn import functional as F
 
 from phys.phys_data import FeatureIdx
 
-BALL_MODEL_MIN_FEATURES = 10
-BALL_MODEL_MAX_FEATURES = 100
-
-
-class NrPongBallModelV1(nn.Module):
-    def __init__(self, in_items, out_items, max_features=BALL_MODEL_MAX_FEATURES):
-        super().__init__()
-        self.stacked_layers = nn.Sequential(
-            nn.Linear(in_features=in_items, out_features=BALL_MODEL_MIN_FEATURES, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=BALL_MODEL_MIN_FEATURES, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=BALL_MODEL_MIN_FEATURES, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=BALL_MODEL_MIN_FEATURES, out_features=out_items, bias=True),
-            nn.Sigmoid(),
-        )
-
-    def forward(self, x):
-        return self.stacked_layers(x)
-
-
-class NrPongBallModelV2(nn.Module):
-    def __init__(self, in_items, out_items):
-        super().__init__()
-        self.stacked_layers = nn.Sequential(
-            nn.Linear(in_features=in_items, out_features=BALL_MODEL_MIN_FEATURES, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=BALL_MODEL_MIN_FEATURES, out_features=BALL_MODEL_MIN_FEATURES, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=BALL_MODEL_MIN_FEATURES, out_features=out_items, bias=True),
-            nn.Sigmoid(),
-        )
-
-    def forward(self, x):
-        return self.stacked_layers(x)
-
-
-class NrPongBallModelV3Sigmoids(nn.Module):
-    def __init__(self, in_items, out_items, max_features=BALL_MODEL_MAX_FEATURES):
-        super().__init__()
-        self.stacked_layers = nn.Sequential(
-            nn.Linear(in_features=in_items, out_features=max_features, bias=True),
-            nn.Sigmoid(),
-
-            nn.Linear(in_features=max_features, out_features=max_features, bias=True),
-            nn.Sigmoid(),
-
-            nn.Linear(in_features=max_features, out_features=out_items, bias=True),
-            nn.Sigmoid(),
-        )
-
-    def forward(self, x):
-        return self.stacked_layers(x)
-
-
-class NrPongBallModelV3ReLUs(nn.Module):
-    def __init__(self, in_items, out_items, max_features=BALL_MODEL_MAX_FEATURES):
-        super().__init__()
-        self.stacked_layers = nn.Sequential(
-            nn.Linear(in_features=in_items, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=out_items, bias=True),
-            nn.ReLU(),
-        )
-
-    def forward(self, x):
-        return self.stacked_layers(x)
-
-class NrPongBallModelV4_5L_ReLU_Tanh(nn.Module):
-    def __init__(self, in_items, out_items, max_features=BALL_MODEL_MAX_FEATURES):
-        super().__init__()
-        self.stacked_layers = nn.Sequential(
-            nn.Linear(in_features=in_items, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=max_features, bias=True),
-            nn.ReLU(),
-
-            nn.Linear(in_features=max_features, out_features=out_items, bias=True),
-            nn.Tanh(),
-        )
-
-    def forward(self, x):
-        return self.stacked_layers(x)
-
-
 class NrPongPhysLSTMLin(nn.Module):
     def __init__(self, input_size, hidden_size, num_layers, out_features=1, dropout=0.0):
         super().__init__()
@@ -117,10 +15,6 @@ class NrPongPhysLSTMLin(nn.Module):
         out = F.tanh(out)
         out = self.linear(out[:, -1]) # out contains per timestep outputs, [-1] takes output for final timestep
         # docs say out is "containing the output features (h_t) from the last layer of the LSTM, for each t." and we take [-1] so for last T
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -135,10 +29,6 @@ class NrPongPhysLSTMLinSigmoid(nn.Module):
         out = F.tanh(out)
         out = self.linear(out[:, -1])
         out = F.sigmoid(out)
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -157,10 +47,6 @@ class NrPongPhysLSTMLin2(nn.Module):
         out = F.tanh(out)
         out = self.dropout(out)
         out = self.linear2(out)
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -176,10 +62,6 @@ class NrPongPhysLSTMLinLN(nn.Module):
         out = self.layer_norm(out)
         out = F.tanh(out)
         out = self.linear(out[:, -1])
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -195,10 +77,6 @@ class NrPongPhysLSTMLinBN(nn.Module):
         out = self.bn(out)
         out = F.tanh(out)
         out = self.linear(out[:, -1])
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -213,10 +91,6 @@ class NrPongPhysLSTMLinBNNoAct(nn.Module):
         out, (h_n, c_n) = self.lstm(x)
         out = self.bn(out)
         out = self.linear(out[:, -1])
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -268,10 +142,6 @@ class NrPongPhysLSTMLinBNBidir(nn.Module):
         out = F.tanh(out)
         out = self.linear(out[:, -1])
 
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-
         if self.use_clamp_and_round:
             # ball x
             out[:,FeatureIdx.BALL_X] = torch.clamp(out[:,FeatureIdx.BALL_X].clone(), 0, 1)
@@ -305,10 +175,6 @@ class NrPongPhysLSTMLinBNBidirMoreTanh(nn.Module):
         out = F.tanh(out)
         out = self.linear(out[:, -1])
         out = F.tanh(out)
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -365,10 +231,6 @@ class NrPongPhysLSTMLinBNSigmoid(nn.Module):
         out = self.linear(out[:, -1])
         out = F.sigmoid(out)
         out = self.dropout(out)
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
@@ -393,8 +255,6 @@ class NrPongPhysLSTMLinInitialTrainable(nn.Module):
         self.lstm   = nn.LSTM(input_size=input_size, hidden_size=hidden_size, batch_first=True, dropout=dropout, num_layers=num_layers, bias=True)
         self.linear = nn.Linear(in_features=hidden_size, out_features=out_features)
 
-        # we assume batch size == 1
-        #BATCH_SIZE = 1
         self.h0 = nn.Parameter(torch.zeros(num_layers, 1, hidden_size), requires_grad=True)
         self.c0 = nn.Parameter(torch.zeros(num_layers, 1, hidden_size), requires_grad=True)
 
@@ -405,10 +265,6 @@ class NrPongPhysLSTMLinInitialTrainable(nn.Module):
         out, (h_n, c_n) = self.lstm(x, (real_h0, real_c0))
         out = F.tanh(out)
         out = self.linear(out[:, -1])
-        #out = h_n[-1]
-        #out = F.tanh(out)
-        #out = self.linear(out)
-        #out[:,2] = torch.round(out[:,2]) # bounced_01
         return out
 
 
