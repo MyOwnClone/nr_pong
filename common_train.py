@@ -4,13 +4,11 @@ Generic training code, reusable, decoupled from the data and model type
 
 import datetime
 import platform
-import json
 import os
 import random
 import time
 from dataclasses import dataclass, field, asdict
 from typing import Tuple, Type, Callable, List
-from enum import Enum
 from datetime import timedelta
 import pprint
 import gc

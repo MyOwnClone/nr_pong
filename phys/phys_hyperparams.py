@@ -6,7 +6,6 @@ from common_train import BaseHyperparams
 @dataclass
 class Hyperparams(BaseHyperparams):
     data_cls                    : object        = None
-    bin_shuffle_train_test      : bool          = False
 
     model_input_size            : int           = 4
     model_output_size           : int           = 1

@@ -234,19 +234,7 @@ def train(hyperparams: Hyperparams):
     max_value       = common_utils.load_dict_from_file(os.path.join(hyperparams.dataset_path, "metadata.json"))["max_pos_value"]
     
     # FIXME: train test assignment should be random, but here we are always assigning same parts of DS to either train or test. Can't use shuffle directly, because that would shuffle even items inside the same sequence. We'd need sequence aware shuffle.
-
-    if hyperparams.bin_shuffle_train_test and not hyperparams.randomize_seed:
-        log(f"!!!WARNING: bin_shuffle_train_test is set, but randomize_seed is false, so you will always get just the first shuffle variant!!!!")
-
-    # very weak randomisation giving us just two possible setups
-    if hyperparams.bin_shuffle_train_test and random.randint(0, 100) < 50:
-        log(f"Test samples are first {(1-hyperparams.train_fraction):.1f} fraction of DS and train samples are {hyperparams.train_fraction:.1f} fraction after it")
-        # first is test and that gets in e.g. case of 0.8 train fraction: 1 - 0.8 = 0.2 => 20% of first two samples, other 80% samples after it are train
-        test_samples, train_samples = common_train.split_samples(all_samples, 1-hyperparams.train_fraction, shuffle=False, first_name="test", second_name="train")
-    else:
-        # the usual setup, e.g. 80% train 20% test
-        log(f"The usual train test split - train is first {hyperparams.train_fraction:.1f} fraction of DS and test samples are {(1-hyperparams.train_fraction):.1f} fraction after it")
-        train_samples, test_samples = common_train.split_samples(all_samples, hyperparams.train_fraction, shuffle=False) 
+    train_samples, test_samples = common_train.split_samples(all_samples, hyperparams.train_fraction, shuffle=False)
 
     # augmentation for after reset cases when there is not enough past frames in the sequence
     # we need to augment both train_samples and test_samples separately
