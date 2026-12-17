@@ -4,7 +4,7 @@ import random
 import pygame
 
 import utils
-from phys.phys_settings import MAX_POS_VALUE, PADDLE_HEIGHT, PADDLE_SPEED_MULT_MAX, PADDLE_SPEED_MULT_MIN, PADDLE_WIDTH, BALL_DIAMETER, BALL_SPEED, SCREEN_WIDTH, SCREEN_HEIGHT, PADDLE_SPEED, MARGIN
+from phys.phys_settings import PADDLE_HEIGHT, PADDLE_SPEED_MULT_MAX, PADDLE_SPEED_MULT_MIN, PADDLE_WIDTH, BALL_DIAMETER, BALL_SPEED, SCREEN_WIDTH, SCREEN_HEIGHT, PADDLE_SPEED, MARGIN
 from settings import GameSettings, GameStats, PaddleMode
 
 import sys
@@ -151,7 +151,6 @@ class Paddle(BaseObject):
     def get_paddle_speed(self):
         if GameSettings.randomize_paddle_speed:
             value = random.uniform(PADDLE_SPEED_MULT_MIN, PADDLE_SPEED_MULT_MAX) * PADDLE_SPEED
-            #print(f"random paddle speed: {value}")
         else:
             value = PADDLE_SPEED
 
@@ -199,8 +198,6 @@ class AIPaddle(Paddle):
             self.center = (self.center[0], int(self.center[1]-self.get_paddle_speed()))
         elif ball_y > self.center[1] and self.bottom < SCREEN_HEIGHT:
             self.center = (self.center[0], int(self.center[1]+self.get_paddle_speed()))
-
-        #print(f"center={self.center}")
 
         self.update_counter += 1
 

@@ -55,8 +55,7 @@ class GameState:
         return random.choice(auto_modes)
 
     def get_random_paddle_mode(self):
-        # paddle mode none has 2x larger probability than each other item, we wanna show the model that ball movement is decoupled from paddle movement
-        # auto_modes = [PaddleMode.RANDOM, PaddleMode.AI, PaddleMode.NONE, PaddleMode.NONE, PaddleMode.UPDOWN, PaddleMode.UPDOWN]  # V16 dataset
+        # auto_modes = [PaddleMode.RANDOM, PaddleMode.AI, PaddleMode.NONE, PaddleMode.NONE, PaddleMode.UPDOWN, PaddleMode.UPDOWN]  # V16 dataset # paddle mode none has 2x larger probability than each other item, we wanna show the model that ball movement is decoupled from paddle movement
         auto_modes = [PaddleMode.RANDOM, PaddleMode.UPDOWN, PaddleMode.AI, PaddleMode.NONE] # V17-V18 dataset
         return random.choice(auto_modes)
 
@@ -185,7 +184,7 @@ class GameState:
         else:
             if GameSettings.randomize_on_reset:
                 self.ball.center = (
-                    random.randint(BALL_DIAMETER // 2 + MARGIN, SCREEN_WIDTH - BALL_DIAMETER // 2 - MARGIN),  # x
+                    random.randint(BALL_DIAMETER // 2 + MARGIN, SCREEN_WIDTH  - BALL_DIAMETER // 2 - MARGIN), # x
                     random.randint(BALL_DIAMETER // 2 + MARGIN, SCREEN_HEIGHT - BALL_DIAMETER // 2 - MARGIN)) # y
             else:
                 self.ball.center = (
@@ -217,7 +216,7 @@ class GameState:
             self.paddles[1].center[1],     # "right_paddle_y"
             self.ball.center[0],           # "ball_x"
             self.ball.center[1],           # "ball_y"
-            ""                                  # "screenshot_filename"
+            ""                             # "screenshot_filename"
             ]
 
     @staticmethod
@@ -235,6 +234,7 @@ class GameState:
             "dir_x",
             "dir_y",
 
+            # game dynamics
             "left_lost",
             "right_lost",
 

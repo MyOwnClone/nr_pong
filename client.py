@@ -4,7 +4,6 @@
 # python client.py
 
 import copy
-import json
 import tkinter as tk
 import warnings
 
