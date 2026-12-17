@@ -80,7 +80,7 @@ def pix_split_samples(raw_samples, train_fraction=0.8, verbose=False)->tuple[lis
 
 
 class NrPongStateAndPixSplitDataset(Dataset):
-    def __init__(self, samples:list[tuple], image_size:int, n_input_vector_items:int, n_input_vector_side:int, color_channels:int=1, multi_copy_input_vector:bool=True, dcgan_like_inputs:bool=False, in_channels:int=1, max_pos_value:int = 400):
+    def __init__(self, samples:list[tuple], image_size:int, n_input_vector_items:int, n_input_vector_side:int, color_channels:int=1, multi_copy_input_vector:bool=True, dcgan_like_inputs:bool=False, in_channels:int=1):
         # reference: https://docs.pytorch.org/tutorials/beginner/data_loading_tutorial.html
         super().__init__()
 
@@ -94,7 +94,6 @@ class NrPongStateAndPixSplitDataset(Dataset):
         self.state_dicts            = [sample[0] for sample in samples]
         self.screenshot_filenames   = [sample[1] for sample in samples]
         self.multi_copy_input_vector = multi_copy_input_vector
-        self.max_pos_value          = max_pos_value
 
         print(self.state_dicts[0])
         print(self.screenshot_filenames[0])
@@ -117,8 +116,7 @@ class NrPongStateAndPixSplitDataset(Dataset):
         gt_image_for_plotting = np_frame
         gt_image = torch.from_numpy(np_frame).type(torch.float32) / 256
 
-        state_dict = self.state_dicts[index]       
-        state_dict.max_position = self.max_pos_value 
+        state_dict = self.state_dicts[index]
 
         if self.dcgan_like_inputs:
             input_vector = prepare_input_vector(state_dict=state_dict, n_input_vector_items=self.n_input_vector_items, color_channels=self.color_channels, multi_copy_input_vector = self.multi_copy_input_vector, enable_reshape=False)
