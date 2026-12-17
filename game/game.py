@@ -41,6 +41,7 @@ def args2mode(args: Namespace) -> str:
         GameSettings.reset_probability = 0
         GameSettings.reset_cooldown_s = 0
         GameSettings.render_fonts = False
+        GameSettings.fps = 5000
     elif args.gradient_edge:
         title = "sampling grad edge"
         GameSettings.game_mode = GameMode.RANDOMIZE_NEAR_EDGES
@@ -50,6 +51,7 @@ def args2mode(args: Namespace) -> str:
         GameSettings.reset_probability = 0
         GameSettings.reset_cooldown_s = 0
         GameSettings.render_fonts = False
+        GameSettings.fps = 5000
     elif args.black_white:
         title = "sampling bw"
         GameSettings.game_mode = GameMode.RANDOMIZE
@@ -269,8 +271,7 @@ def main()->None:
             # 7.11.2026: 5000 FPS, v16, Saved 7_148_000 samples, 0d, 1h, 39m, 30s since start, filenames:   dataset/phys/samples.csv, scores: left 42315, right: 42151, paddle collided: 156160, paddle lost: 84466, reset count: 84467, paddle mode stats: {'updown': 4851256, 'ai': 2461643, 'none': 4584255, 'random': 2398846}, mean frames between restarts: 84
             # 8.11. 2026, 5000 FPS, v17, Saved 7_009_000 samples, 0d, 0h, 40m, 29s since start, filenames:   dataset/phys/samples.csv, scores: left 40195, right: 40639, paddle collided: 154443, paddle lost: 80834, reset count: 80835, paddle mode stats: {'PaddleMode.NONE': 3331305, 'PaddleMode.RANDOM': 3568969, 'PaddleMode.AI': 3606211, 'PaddleMode.UPDOWN': 3511515}, mean frames between restarts: 86, generated in parallel running trainings
             # 17.11. 2026, 5000 FPS, v18, Saved 7_002_000 samples, 0d, 0h, 44m, 19s since start, filenames:   dataset/phys/samples.csv, scores: left 29870, right: 31385, paddle collided: 148996, paddle lost: 61255, reset count: 61256, paddle mode stats: {'PaddleMode.RANDOM': 3497377, 'PaddleMode.NONE': 3258860, 'PaddleMode.UPDOWN': 3607328, 'PaddleMode.AI': 3640435}, mean frames between restarts: 114, mean paddle speed: 9.38
-            # 1.12. 20266, 5000 FPS, v19, Saved 20_054_000 samples, 0d, 2h, 16m, 50s since start, filenames:   dataset/phys/samples.csv, scores: left 89323, right: 88565, paddle collided: 427662, paddle lost: 177888, reset count: 177889, paddle mode stats: {'PaddleMode.RANDOM': 10426175, 'PaddleMode.AI': 9897139, 'PaddleMode.UPDOWN': 9973881, 'PaddleMode.NONE': 9810805}, mean frames between restarts: 112, mean paddle speed: 9.38
-            # FIXME: fix get_next_filename() to be called only once at the start, then reuse the value and just add to it
+            # 1.12. 20266, 5000 FPS, v19, Saved 20_054_000 samples, 0d, 2h, 16m, 50s since start, filenames:   dataset/phys/samples.csv, scores: left 89323, right: 88565, paddle collided: 427662, paddle lost: 177888, reset count: 177889, paddle mode stats: {'PaddleMode.RANDOM': 10426175, 'PaddleMode.AI': 9897139, 'PaddleMode.UPDOWN': 9973881, 'PaddleMode.NONE': 9810805}, mean frames between restarts: 112, mean paddle speed: 9.38            
             pix_csv_filename, pix_screenshot_filename = utils.save_pix_sample(pix_dataset_path, game_state, display_surface)
         if GameSettings.sample_ball:
             phys_csv_filename = utils.save_phys_sample(phys_dataset_path, game_state)            
