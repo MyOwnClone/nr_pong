@@ -7,7 +7,7 @@ from common_train import BaseHyperparams
 class Hyperparams(BaseHyperparams):
     # dataset setting
     data_cls                    : object        = None
-    dataset_first_rows_frac     : float    = 1
+    dataset_first_rows_frac     : float         = 1
 
     # model settings
     model_input_size            : int           = 4
@@ -17,6 +17,6 @@ class Hyperparams(BaseHyperparams):
     lstm_num_layers             : int           = 3
 
     # misc settings
-    stability_loss_term_weight  : float    = 0.0
-    augment_after_reset_fraction: float    = 0.1
+    stability_loss_term_weight  : float         = 0.0
+    augment_after_reset_fraction: float         = 0.1
     sequence_loss               : bool          = False
