@@ -42,8 +42,7 @@ class Params:
     framerate               : int                   = 60
     refresh_interval_ms     : int                   = 1000//framerate
     canvas_size             : int                   = 600
-    tick_interval           : float                 = 0.1
-    dcgan_like_inputs       : bool                  = False
+    tick_interval           : float            = 0.1
     print_rendering_input   : bool                  = False
     render_trajectory       : bool                  = True
     render_positions        : bool                  = True

@@ -116,21 +116,12 @@ class Window(Frame):
         self.got_reset = True
 
     def render_image(self):
-        if self.params.dcgan_like_inputs:
-            input_vector = pix_data.prepare_input_vector(
-                state_dict              = self.pix_state, 
-                n_input_vector_items    = self.params.n_input_vector_items, 
-                color_channels          = self.params.color_channels, 
-                repeat_input_channels   = False, 
-                enable_reshape          = False
-            )
-        else:
-            input_vector = pix_data.prepare_input_vector(
-                state_dict              = self.pix_state, 
-                n_input_vector_items    = self.params.n_input_vector_items, 
-                n_input_vector_side     = self.params.n_input_vector_side, 
-                color_channels          = self.params.in_channels, 
-            )
+        input_vector = pix_data.prepare_input_vector(
+            state_dict              = self.pix_state,
+            n_input_vector_items    = self.params.n_input_vector_items,
+            n_input_vector_side     = self.params.n_input_vector_side,
+            color_channels          = self.params.in_channels,
+        )
 
         if self.params.print_rendering_input:
             print(f"Pix state: {self.pix_state}")

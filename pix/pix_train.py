@@ -30,17 +30,11 @@ def plot_renders_and_graphs(state: TrainingState, hyperparams: Hyperparams)->Non
 
     # show plots
     plt.figure(figsize=(4, 3))
-    # compose title
-    if hyperparams.dcgan_like_inputs:
-        left    = state.input_vector[0, 0, 0, 0]
-        right   = state.input_vector[0, 1, 0, 0]
-        ball_x  = state.input_vector[0, 2, 0, 0]
-        ball_y  = state.input_vector[0, 3, 0, 0]
-    else:
-        left    = state.input_vector[0, 0, 0, 0]
-        right   = state.input_vector[0, 0, 0, 1]
-        ball_x  = state.input_vector[0, 0, 1, 0]
-        ball_y  = state.input_vector[0, 0, 1, 1]
+    # compose title    
+    left    = state.input_vector[0, 0, 0, 0]
+    right   = state.input_vector[0, 0, 0, 1]
+    ball_x  = state.input_vector[0, 0, 1, 0]
+    ball_y  = state.input_vector[0, 0, 1, 1]
     mean_train_loss = state.train_losses[-1]
     title = f"Epoch: {state.epoch + 1}/{hyperparams.epochs}: left={left:.2f},right={right:.2f},ball_x={ball_x:.2f},ball_y={ball_y:.2f}, mean train loss: {mean_train_loss:.5f}"
     if len(state.test_losses) > 0:
@@ -189,11 +183,8 @@ def checkpoint_step(state: TrainingState, hyperparams: Hyperparams)->None:
 def get_default_callbacks(hyperparams: Hyperparams) -> TrainingCallbacks:
     return TrainingCallbacks(train_step_fn=train_step, test_step_fn=test_step, checkpoint_step_fn=checkpoint_step, report_step_fn=report_step, custom_step_arr=[])
 
-def verify_output_resolution(hyperparams: Hyperparams, model: torch.nn.Module, device: torch.device):
-    if hyperparams.dcgan_like_inputs:
-        input_sample = pix_data.prepare_input_vector(state_dict=pix_data.InputSample(400, 1, 1, 1, 1), n_input_vector_items = hyperparams.n_input_vector_items, color_channels=hyperparams.color_channels, enable_reshape=False, multi_copy_input_vector = hyperparams.multi_copy_input_vector)
-    else:
-        input_sample = pix_data.prepare_input_vector(state_dict=pix_data.InputSample(400, 1, 1, 1, 1), n_input_vector_items = hyperparams.n_input_vector_side*hyperparams.n_input_vector_side, n_input_vector_side= hyperparams.n_input_vector_side, color_channels= hyperparams.in_channels)
+def verify_output_resolution(hyperparams: Hyperparams, model: torch.nn.Module, device: torch.device):    
+    input_sample = pix_data.prepare_input_vector(state_dict=pix_data.InputSample(400, 1, 1, 1, 1), n_input_vector_items = hyperparams.n_input_vector_side*hyperparams.n_input_vector_side, n_input_vector_side= hyperparams.n_input_vector_side, color_channels= hyperparams.in_channels)
     input_sample = input_sample.to(device)
     output = model(input_sample.unsqueeze(0))
 

@@ -22,4 +22,3 @@ class Hyperparams(BaseHyperparams):
     hidden_activation_cls   : object = nn.ReLU
     last_activation_cls     : object = nn.Sigmoid
     dropout_prob            : float = 0
-    dcgan_like_inputs       : bool = False

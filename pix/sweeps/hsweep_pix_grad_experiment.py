@@ -67,7 +67,6 @@ def hsweep_pix_grad_experiment(config=None):
             dropout_prob            = config.dropout_prob,
 
             # runtime settings
-            dcgan_like_inputs       = True,
             multi_copy_input_vector = True, #config.multi_copy_input_vector,
 
             # misc
