@@ -1,3 +1,4 @@
+import os
 import random
 import time
 from dataclasses import dataclass, field
@@ -8,6 +9,7 @@ import torch
 from matplotlib import pyplot as plt
 
 import common_train
+import common_utils
 import wandb
 from common_train import BaseTrainingState, get_elapsed_human_readable_time, log, trim_model_name
 from phys import phys_data
@@ -213,7 +215,7 @@ def augment_sample(separation_length, augment_after_reset_fraction, sample: list
     new_sample = pandas.concat([sample, new_sample], ignore_index=True)
     if verbose:
         print(f"{name} sample with augmentation:\n{new_sample}")
-    return new_sample#.reset_index(drop=True)
+    return new_sample
 
 def train(hyperparams: Hyperparams):
     # device and random init
@@ -229,8 +231,7 @@ def train(hyperparams: Hyperparams):
     item_count      = int(sample_count * hyperparams.dataset_first_rows_frac)
     
     all_samples     = common_train.load_samples_from_csv(hyperparams.dataset_path, verbose=False, first_n_rows=item_count)
-    #max_value       = all_samples["ball_x"].max()
-    max_value       = 400
+    max_value       = common_utils.load_dict_from_file(os.path.join(hyperparams.dataset_path, "metadata.json"))["max_pos_value"]
     
     # FIXME: train test assignment should be random, but here we are always assigning same parts of DS to either train or test. Can't use shuffle directly, because that would shuffle even items inside the same sequence. We'd need sequence aware shuffle.
 
@@ -295,7 +296,8 @@ def train(hyperparams: Hyperparams):
     plt.show()
 
     # create model
-    if str(hyperparams.model_cls).find("BN") > 0: # has batch norm? set sep length
+    if str(hyperparams.model_cls).find("BN") > 0:
+        # has batch norm? set sep length
         original_model, model = common_train.create_model(
                                                         hyperparams, device, 
                                                         input_size          = hyperparams.model_input_size, 
@@ -306,6 +308,7 @@ def train(hyperparams: Hyperparams):
                                                         dropout             = hyperparams.dropout,
                                                     )  
     elif str(hyperparams.model_cls).find("InitialTrainable") > 0:
+        # has InitialTrainable? add batch_size
         original_model, model = common_train.create_model(
                                                         hyperparams, device, 
                                                         input_size          = hyperparams.model_input_size, 
