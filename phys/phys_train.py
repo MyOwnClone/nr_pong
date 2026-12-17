@@ -47,40 +47,21 @@ def get_loss_including_stability(loss, hyperparams, input_tensor, prediction):
 
 
 def infer(state:TrainingState, hyperparams: Hyperparams, input_tensor, output_tensor, loss_fn):
-    verbose = False
 
     if hyperparams.sequence_loss:
         running_sequence = input_tensor.clone()
         expected_sequence = input_tensor.clone()
 
-        if verbose:
-            print(f"Initial running sequence:\n{running_sequence}")
-            print(f"Initial expected sequence:\n{expected_sequence}")
-
         for idx in range(hyperparams.separation_length):
-            if verbose:
-                print(f"idx: {idx}")
             model_input = running_sequence[:, idx:idx+hyperparams.separation_length, :].clone()
             output_sequence = state.model(model_input)
-            #running_sequence = torch.roll(running_sequence, shifts=-1, dims=1)
-            running_sequence[:,hyperparams.separation_length+idx] = output_sequence[:]       
+            running_sequence[:,hyperparams.separation_length+idx] = output_sequence[:]
 
-            if verbose:
-                print(f"model_input:\n{model_input}")
-                print(f"output_sequence:\n{output_sequence}")
-                print(f"running_sequence:\n{running_sequence}")
         
         prediction   = running_sequence[:, -hyperparams.separation_length:, :]
         expected    = expected_sequence[:, -hyperparams.separation_length:, :]
 
-        if verbose:
-            print(f"prediction: {prediction}")
-            print(f"expected: {expected}")
-
         loss = loss_fn(prediction, expected)
-
-        if verbose:
-            print(f"loss={loss}")
 
     else:
         input_tensor_device = input_tensor.to(state.device)
