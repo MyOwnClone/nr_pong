@@ -1,3 +1,19 @@
+## What is this?
+This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
+It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
+Users can observe the "template" PyGame's code, can generate training dataset using that template game, can train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game.
+
+
+## Why do this at all?
+It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
+This project therefore exists as 
+1. Technical curiosity 
+2. Research into turning deterministic videogames to stochastic deep learning models 
+3. Research into neural rendering 
+4. Research into time series modelling to simulate game physics using recurrent neural networks. 
+5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
+
+
 ## Development workflow
 All research and development was done manually.
 
@@ -21,6 +37,29 @@ All research and development was done manually.
 - Physics model predicts new state vector for time N+1. This is used for rendering the scene in the current frame. This new prediction is then appended to the list of past prediction and they are together fed to the simulation neural network for next step.
 - Time series problem calls for Recurrent Neural Network Implementation. While I evaluated both vanilla RNNs and Gated Recurrent Units (GRU), the most promising results were provided by LSTM layers.
 - Stability of the ball movement presented an isssue. Ball would sometimes move in arcs or spirals even though linear movement was expected.. After many trials and errors, Bidir mode for the LSTM provided much needed stabilisation.
+
+
+## How to replicate
+
+### if you want to generate both phys and pix datasets yourself
+1. Run `Game->Sample Pix - Gradient` or shell script, generate at least 2M of samples.
+2. Run `Game->Sample Pix - Gradient Near Edges` or shell script, generate at least 500k of samples.
+3. Run `Game->Sample ball physics`, generate at least 8M samples.
+
+
+### Training
+1. Use the `pix/train_pix_color_grad.ipynb` notebook, adjust dataset paths first, then run all cells, this will train renderer model. This can take some tens of hours, on RTX5090.
+2. Use the `phys/train_physics.ipynb` notebook, adjust the dataset paths first, then run all cells, this will train the physics model. This can too take few tens of hours, on RTX5090.
+
+### Inference
+1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` to convert the training checkpoints to models. Note the model paths after conversion.
+2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
+3. Run the `viewer.py`.
+
+### Inference in browser
+1. Run `nr_pong/onnx_export.ipynb` to convert your rendering and phys model checkpoints to ONNX models. Copy the ONNX files to the webviewer subfolder.
+2. Run `python3 -m http.server` in the webviewer folder.
+3. Open http://0.0.0.0:8000/index.html in their browser.
 
 ## Project structure
 - `bash` - helper bash scripts
