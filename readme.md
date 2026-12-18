@@ -1,8 +1,10 @@
+## Development workflow
+All research and development was done manually.
+
 ## What is this?
 This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
 It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
 Users can observe the "template" PyGame's code, can generate training dataset using that template game, can train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game.
-
 
 ## Why do this at all?
 It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
@@ -13,9 +15,11 @@ This project therefore exists as
 4. Research into time series modelling to simulate game physics using recurrent neural networks. 
 5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
 
-
-## Development workflow
-All research and development was done manually.
+## Libraries used
+- For dataset generation: `PyGame`
+- For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`)
+- For inference: `Tkinter`
+- For browser inference: `ONNX Runtime - ORT`
 
 ## Neural network architectures
 
