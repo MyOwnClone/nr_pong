@@ -383,26 +383,26 @@ if __name__ == "__main__":
     app_params= Params()
     inference_device = torch.accelerator.current_accelerator() if torch.accelerator.is_available() else "cpu"
 
-    app_params.max_pos_value = common_utils.load_dict_from_file("metadata.json")[""]
+    app_params.max_pos_value = common_utils.load_dict_from_file("metadata.json")["max_pos_value"]
 
     print(f"Device: {inference_device}")
     print(f"Loading models...")
 
     # model loading
-    rendering_model_name    = "pix/models/grad-dsv4-shuffler-hc64-relu-tanh-fracs-1-0.5_model__31.07_2026_04_03_.pth"
+    rendering_model_name    = "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_15_28_.pth" #"pix/models/grad-dsv4-shuffler-hc64-relu-tanh-fracs-1-0.5_model__31.07_2026_04_03_.pth"
     physics_model_name      = "phys/models/nr-pong-physics-v19_ep130_LSTMLinBNBidir_lr001_hd128_nl3_bs8192_sl10_dsfr0.4_gcn1.0_drp0.1_nb2_15.12_2026_07_10_loss_tr_6.135799e-04_tst_5.570328e-04.pth_15.12_2026_10_31_.pth" #"phys/models/nr-pong-physics-v13_NrPongPhysLSTMLinBN_lr0.005_hd128_nl3_dsfrac1_bs8192_seplen14__model__02.11_2026_08_08_epoch_66_loss_tr_3.401572e-04_tst_3.491572e-04.pth" #"phys/models/nr-pong-physics-v13_NrPongPhysLSTMProjLinLN_lr0.005_hd64_nl3_dsfrac1_bs8192__model__30.10_2026_08_13_epoch_71_loss_tr_3.418375e-04_tst_3.526615e-04.pth"
     
 
     loaded_rendering_model  = load_model(path=rendering_model_name, device=inference_device, cls=app_params.rendering_model_cls, 
                                             in_channels             = 1, #app_params.n_input_vector_items, #1, 
                                             out_channels            = app_params.color_channels,
-                                            early_hc_koef           = 8,
-                                            middle_hc_koef          = 4,
-                                            late_hc_koef            = 2,
+                                            #early_hc_koef           = 8,
+                                            #middle_hc_koef          = 4,
+                                            #late_hc_koef            = 2,
                                             hidden_channels         = 96,
-                                            dropout_prob            = 0,
-                                            hidden_activation_cls   = torch.nn.ReLU,
-                                            last_activation_cls     = torch.nn.Tanh,
+                                            #dropout_prob            = 0,
+                                            #hidden_activation_cls   = torch.nn.ReLU,
+                                            #last_activation_cls     = torch.nn.Tanh,
                                          )
 
     app_params.separation_length = 10
