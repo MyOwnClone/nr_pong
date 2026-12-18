@@ -30,15 +30,16 @@
     "Python.Game.executor": "Run",
     "Python.Linear and bounce.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "last_opened_file_path": "/home/tomas/work/nr_pong",
+    "last_opened_file_path": "/home/tomas/work/nr_pong/viewer/viewer.py",
     "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
     "settings.editor.selected.configurable": "preferences.general"
   }
 }]]></component>
-  <component name="RunManager" selected="Python.Game - Sample ball physics">
+  <component name="RunManager" selected="Python.DS scatter">
     <list>
       <item itemvalue="Python.DS viewer" />
-      <item itemvalue="Python.Client" />
+      <item itemvalue="Python.DS scatter" />
+      <item itemvalue="Python.Viewer" />
       <item itemvalue="Python.Game" />
       <item itemvalue="Python.Game - Sample pix - Gradient" />
       <item itemvalue="Python.Game - Sample ball physics" />

@@ -5,10 +5,10 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Client",
+            "name": "Viewer",
             "type": "debugpy",
             "request": "launch",
-            "program": "client.py",
+            "program": "viewer/viewer.py",
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
