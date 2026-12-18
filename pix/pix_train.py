@@ -207,8 +207,10 @@ def train(hyperparams: Hyperparams):
     merged_samples, normal_samples, edge_samples    = pix_data.merge_samples(hyperparams)
     train_dataloader, test_dataloader               = pix_data.get_dataloaders(hyperparams, merged_samples)
     plt.imshow(Image.open(edge_samples[1][-1]))
-    log(edge_samples[0][-1])
-    log(edge_samples[1][-1])
+    plt.show()
+
+    log("First sample: " + edge_samples[0][-1])
+    log("Second sample: " + edge_samples[1][-1])
 
     # create model
     original_model, model   = common_train.create_model(hyperparams, device, 
