@@ -135,10 +135,6 @@ def test_step(state: TrainingState, hyperparams: Hyperparams)->None:
 
 def report_step(state: TrainingState, hyperparams: Hyperparams)->None:
     if state.input_vector is not None and state.gt_image_for_plotting is not None:
-        elapsed = dateutil.relativedelta.relativedelta(datetime.datetime.now(), state.train_start)
-        elapsed_str = f"Elapsed: {elapsed.days}d:{elapsed.hours}h:{elapsed.minutes}m{elapsed.seconds}s"
-        print(elapsed_str)
-
         plot_renders_and_graphs(state, hyperparams)
 
         if state.wandb_run:
@@ -149,7 +145,7 @@ def report_step(state: TrainingState, hyperparams: Hyperparams)->None:
 
             if hyperparams.wandb_log_report:
                 # "datetime", "elapsed", "epoch", "train_loss", "test_loss", "lr", "train_elapsed", "test_elapsed"
-                state.wandb_text_table.add_data(common_train.get_human_readable_time(), elapsed_str, state.epoch, train_loss, test_loss, state.current_lr,  state.train_elapsed, state.test_elapsed)
+                state.wandb_text_table.add_data(common_train.get_human_readable_time(), {common_train.get_elapsed_human_readable_time(state.train_start)}, state.epoch, train_loss, test_loss, state.current_lr,  state.train_elapsed, state.test_elapsed)
                 # state.wandb_run.log({"text_table": state.wandb_text_table})  # this breaks the steps in the wandb, plots start at non zero step            
                 common_train.wandb_log_table(state, state.wandb_text_table, "text_table")
 

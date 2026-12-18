@@ -117,7 +117,6 @@ def test_step(state:TrainingState, hyperparams: Hyperparams):
 
     test_loss = test_loss/len(state.test_dataloader)
     state.test_losses.append(test_loss)
-    state.test_epoch_counts.append(state.epoch)
 
 def report_step(state:TrainingState, hyperparams: Hyperparams):
     if state.wandb_run:
