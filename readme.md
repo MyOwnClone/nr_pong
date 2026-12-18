@@ -83,7 +83,7 @@ This project therefore exists as
 - `.mp3 files` - used as notification when training epoch completes (similar to Google Collab notifications). There are distinct sounds for loss going lower and higher.
 
 ## Known Issues
-- Replication: after regenerating the DS and retraining the rendering model, there appears to be more noise when ball approaches undersampled positions. This was not observed on original dataset.
+- Replication: after regenerating the DS and retraining the rendering model, there appears to be more noise when ball approaches undersampled positions. This was not observed on original dataset. Can be caused by randomness involved in generating new replication dataset.
 - Low sample efficiency - both rendering and physics model require in order of millions of samples to be successfully trained. Same applies to training times, which are around 20hrs on RTX 5090. For a problem of this complexity, sample efficiency should be much higher and training times much lower. Higher batch sizes speed up the training, but not significantly enough.
 - Model size/parameter count - both rendering and physics models require order of magnitude more parameters that would be intuitively expected for a problem of this class.
 

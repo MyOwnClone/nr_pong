@@ -209,8 +209,8 @@ def train(hyperparams: Hyperparams):
     plt.imshow(Image.open(edge_samples[1][-1]))
     plt.show()
 
-    log("First sample: " + edge_samples[0][-1])
-    log("Second sample: " + edge_samples[1][-1])
+    log("First sample: " + str(edge_samples[0][-1]))
+    log("Second sample: " + str(edge_samples[1][-1]))
 
     # create model
     original_model, model   = common_train.create_model(hyperparams, device, 
