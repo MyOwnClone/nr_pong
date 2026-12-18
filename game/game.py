@@ -191,8 +191,8 @@ def main()->None:
     game_state.reset(verbose=True)
 
     # path name preparation
-    pix_dataset_path = os.path.join("dataset", "pix", get_dataset_folder_name(GameSettings.game_mode, GameSettings.rendering_mode))
-    phys_dataset_path = os.path.join("dataset", "phys")
+    pix_dataset_path = os.path.join("dataset", "new", "pix", get_dataset_folder_name(GameSettings.game_mode, GameSettings.rendering_mode))
+    phys_dataset_path = os.path.join("dataset", "new", "phys")
 
     # sampling preparation
     if GameSettings.sample_state_and_pix:
