@@ -1,20 +1,18 @@
 import io
-import datetime
+import time
 from dataclasses import dataclass
 
-import dateutil
-
-from matplotlib import pyplot as plt
 import PIL
-from PIL import Image
-import wandb
 import torch
+from PIL import Image
+from matplotlib import pyplot as plt
+from pix_hyperparams import Hyperparams
 
 import common_train
-from pix import pix_data
-from pix_hyperparams import Hyperparams
+import wandb
 from common_train import BaseTrainingState, get_elapsed_human_readable_time, print_info, TrainingCallbacks, log
 from common_utils import SSIM_loss_fn
+from pix import pix_data
 
 
 @dataclass
@@ -189,9 +187,9 @@ def verify_output_resolution(hyperparams: Hyperparams, model: torch.nn.Module, d
     output_width            = output_shape[1]
     output_height           = output_shape[2]
 
-    print(f"Expected channel count: {hyperparams.color_channels}, real channel count: {output_channel_count}")
-    print(f"Expected width : {hyperparams.image_size}, real width: {output_width}")
-    print(f"Expected height : {hyperparams.image_size}, real height: {output_height}")
+    log(f"Expected channel count: {hyperparams.color_channels}, real channel count: {output_channel_count}")
+    log(f"Expected width : {hyperparams.image_size}, real width: {output_width}")
+    log(f"Expected height : {hyperparams.image_size}, real height: {output_height}")
 
     assert(output_channel_count == hyperparams.color_channels and output_width == hyperparams.image_size and output_height == hyperparams.image_size)
 
@@ -200,7 +198,7 @@ def train(hyperparams: Hyperparams):
     if hyperparams.randomize_seed:
         hyperparams.seed = int(time.time())
     
-    print(f"Random seed: {hyperparams.seed}")
+    log(f"Random seed: {hyperparams.seed}")
 
     # device and random init
     device = common_train.initialize(hyperparams.random_seed, True, wandb_fix_enabled=True)
@@ -209,8 +207,8 @@ def train(hyperparams: Hyperparams):
     merged_samples, normal_samples, edge_samples    = pix_data.merge_samples(hyperparams)
     train_dataloader, test_dataloader               = pix_data.get_dataloaders(hyperparams, merged_samples)
     plt.imshow(Image.open(edge_samples[1][-1]))
-    print(edge_samples[0][-1])
-    print(edge_samples[1][-1])
+    log(edge_samples[0][-1])
+    log(edge_samples[1][-1])
 
     # create model
     original_model, model   = common_train.create_model(hyperparams, device, 
@@ -219,11 +217,11 @@ def train(hyperparams: Hyperparams):
                                                         out_channels            = hyperparams.color_channels,                                                    
                                                     )
 
-    pix_train.verify_output_resolution(hyperparams, model, device)
+    verify_output_resolution(hyperparams, model, device)
 
     optimizer                                       = hyperparams.optimiser_cls(model.parameters(), lr=hyperparams.initial_learning_rate if hyperparams.override_lr is None else hyperparams.override_lr, betas=(0.5, 0.999))
     lr_scheduler                                    = hyperparams.lr_scheduler_cls(optimizer, **hyperparams.lr_scheduler_params)
-    state                                           = pix_train.TrainingState(
+    state                                           = TrainingState(
                                                         train_dataloader=train_dataloader, 
                                                         test_dataloader=test_dataloader, 
                                                         device=device, 
@@ -234,9 +232,9 @@ def train(hyperparams: Hyperparams):
                                                     )
 
     # training
-    common_train.process_hyperparams(hyperparams, pix_train.get_run_name(hyperparams))
+    common_train.process_hyperparams(hyperparams, get_run_name(hyperparams))
     common_train.initialize_wandb(hyperparams, state)
-    common_train.train(hyperparams=hyperparams, state=state, callbacks=pix_train.get_default_callbacks(hyperparams))
+    common_train.train(hyperparams=hyperparams, state=state, callbacks=get_default_callbacks(hyperparams))
 
     # model save and load
     saved_path      = common_train.save_model(original_model, name=hyperparams.project_name, suffix=f"epoch_{state.epoch+1}")
@@ -246,7 +244,7 @@ def train(hyperparams: Hyperparams):
                                             hidden_channels         = hyperparams.hidden_channels, 
                                             out_channels            = hyperparams.color_channels,                                          
                                             )
-    print(f"Saved model reloaded: {loaded_model})
+    log(f"Saved model reloaded: {loaded_model}")
 
     # save model to wandb
     wandb.log_model(saved_path, hyperparams.project_name, aliases=[f"epoch_{state.epoch+1}"])

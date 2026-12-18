@@ -3,27 +3,25 @@ Generic training code, reusable, decoupled from the data and model type
 """
 
 import datetime
-import platform
+import gc
 import os
+import platform
+import pprint
 import random
 import time
 from dataclasses import dataclass, field, asdict
-from typing import Tuple, Type, Callable, List
 from datetime import timedelta
-import pprint
-import gc
-from scipy import interpolate
+from typing import Tuple, Type, Callable, List
 
 import dateutil
+import numpy as np
 import pandas
-from playsound3 import playsound
-import wandb
 import torch
 import torch.nn as nn
+import wandb
+from playsound3 import playsound
+from scipy import interpolate
 from tqdm.auto import tqdm
-import numpy as np
-
-from phys.phys_models import AttentionLayer
 
 
 @dataclass
