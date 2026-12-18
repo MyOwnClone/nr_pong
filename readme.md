@@ -1,3 +1,5 @@
+![inference mode screenshot](docs/image.png)
+
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
 
