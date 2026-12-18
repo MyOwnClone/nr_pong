@@ -389,7 +389,7 @@ if __name__ == "__main__":
     print(f"Loading models...")
 
     # model loading
-    rendering_model_name    = "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_16_22_.pth" #"pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_15_28_.pth" #"pix/models/grad-dsv4-shuffler-hc64-relu-tanh-fracs-1-0.5_model__31.07_2026_04_03_.pth"
+    rendering_model_name    = "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_15_28_.pth" # "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_16_37_.pth" #"pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_16_22_.pth" #"pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_15_28_.pth" #"pix/models/grad-dsv4-shuffler-hc64-relu-tanh-fracs-1-0.5_model__31.07_2026_04_03_.pth"
     physics_model_name      = "phys/models/nr-pong-physics-v19_ep130_LSTMLinBNBidir_lr001_hd128_nl3_bs8192_sl10_dsfr0.4_gcn1.0_drp0.1_nb2_15.12_2026_07_10_loss_tr_6.135799e-04_tst_5.570328e-04.pth_15.12_2026_10_31_.pth" #"phys/models/nr-pong-physics-v13_NrPongPhysLSTMLinBN_lr0.005_hd128_nl3_dsfrac1_bs8192_seplen14__model__02.11_2026_08_08_epoch_66_loss_tr_3.401572e-04_tst_3.491572e-04.pth" #"phys/models/nr-pong-physics-v13_NrPongPhysLSTMProjLinLN_lr0.005_hd64_nl3_dsfrac1_bs8192__model__30.10_2026_08_13_epoch_71_loss_tr_3.418375e-04_tst_3.526615e-04.pth"
     
 

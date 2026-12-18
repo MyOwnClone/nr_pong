@@ -57,7 +57,7 @@ class Params:
     print_simulation_updates: bool                  = False
     random_reset_position   : bool                  = True
     npc_paddle_mode         : PaddleMode            = PaddleMode.FOLLOW #FOLLOW # NonPlayerPaddleMode.NONE
-    player_paddle_mode      : PaddleMode            = PaddleMode.PLAYER
+    player_paddle_mode      : PaddleMode            = PaddleMode.FOLLOW
 
     # inputs
     player_paddle_discrete: bool                    = False
