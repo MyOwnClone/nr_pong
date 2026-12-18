@@ -3,6 +3,9 @@
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
 
+## Artistic direction
+I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first).
+
 ## What is this?
 This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
 It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
