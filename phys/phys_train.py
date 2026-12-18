@@ -132,7 +132,6 @@ def report_step(state:TrainingState, hyperparams: Hyperparams):
             common_train.wandb_log_table(state, state.wandb_text_table, "text_table")
 
     common_train.print_info(state, hyperparams)
-    #print(f"{'*'*50}")
 
 def checkpoint_step(state:TrainingState, hyperparams: Hyperparams):    
     checkpoint_filename = common_train.save_checkpoint(state, name=hyperparams.project_name + f"_ep{state.epoch+1}_{hyperparams.run_name}", folder="checkpoints", suffix=f"{common_train.get_losses_str(state)}")

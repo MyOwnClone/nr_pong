@@ -149,16 +149,15 @@ def report_step(state: TrainingState, hyperparams: Hyperparams)->None:
                 # state.wandb_run.log({"text_table": state.wandb_text_table})  # this breaks the steps in the wandb, plots start at non zero step            
                 common_train.wandb_log_table(state, state.wandb_text_table, "text_table")
 
-        # print losses
         print_info(state, hyperparams)
-        #print(f"{'*' * 50}")
 
 
 def trim_model_name(full_name: str):
     return full_name.replace("NrPongPix", "")
 
 def get_run_name(hyperparams:Hyperparams):
-    name = f"{trim_model_name(hyperparams.model_cls.__name__)}_lr{str(hyperparams.initial_learning_rate).replace("0.","")}_bs{hyperparams.batch_size}"
+    ds_fractions = ",".join([f"{frac:.1f}" for frac in hyperparams.dataset_fractions])
+    name = f"{trim_model_name(hyperparams.model_cls.__name__)}_lr{str(hyperparams.initial_learning_rate).replace("0.","")}_hd{hyperparams.hidden_channels}_bs{hyperparams.batch_size}_dsfrac{ds_fractions}"
     return name
 
 def checkpoint_step(state: TrainingState, hyperparams: Hyperparams)->None:
