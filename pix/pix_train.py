@@ -195,3 +195,72 @@ def verify_output_resolution(hyperparams: Hyperparams, model: torch.nn.Module, d
 
     assert(output_channel_count == hyperparams.color_channels and output_width == hyperparams.image_size and output_height == hyperparams.image_size)
 
+def train(hyperparams: Hyperparams):
+    # device and random init
+    if hyperparams.randomize_seed:
+        hyperparams.seed = int(time.time())
+    
+    print(f"Random seed: {hyperparams.seed}")
+
+    # device and random init
+    device = common_train.initialize(hyperparams.random_seed, True, wandb_fix_enabled=True)
+
+    # prepare full training run
+    merged_samples, normal_samples, edge_samples    = pix_data.merge_samples(hyperparams)
+    train_dataloader, test_dataloader               = pix_data.get_dataloaders(hyperparams, merged_samples)
+    plt.imshow(Image.open(edge_samples[1][-1]))
+    print(edge_samples[0][-1])
+    print(edge_samples[1][-1])
+
+    # create model
+    original_model, model   = common_train.create_model(hyperparams, device, 
+                                                        in_channels             = hyperparams.in_channels, #1, 
+                                                        hidden_channels         = hyperparams.hidden_channels, 
+                                                        out_channels            = hyperparams.color_channels,                                                    
+                                                    )
+
+    pix_train.verify_output_resolution(hyperparams, model, device)
+
+    optimizer                                       = hyperparams.optimiser_cls(model.parameters(), lr=hyperparams.initial_learning_rate if hyperparams.override_lr is None else hyperparams.override_lr, betas=(0.5, 0.999))
+    lr_scheduler                                    = hyperparams.lr_scheduler_cls(optimizer, **hyperparams.lr_scheduler_params)
+    state                                           = pix_train.TrainingState(
+                                                        train_dataloader=train_dataloader, 
+                                                        test_dataloader=test_dataloader, 
+                                                        device=device, 
+                                                        optimizer=optimizer,           
+                                                        original_model=original_model, 
+                                                        model=model, 
+                                                        lr_scheduler=lr_scheduler
+                                                    )
+
+    # training
+    common_train.process_hyperparams(hyperparams, pix_train.get_run_name(hyperparams))
+    common_train.initialize_wandb(hyperparams, state)
+    common_train.train(hyperparams=hyperparams, state=state, callbacks=pix_train.get_default_callbacks(hyperparams))
+
+    # model save and load
+    saved_path      = common_train.save_model(original_model, name=hyperparams.project_name, suffix=f"epoch_{state.epoch+1}")
+    loaded_model    = common_train.load_model(path=saved_path, device=device, 
+                                            cls                     = hyperparams.model_cls, 
+                                            in_channels             = hyperparams.in_channels, #hyperparams.n_input_vector_items, 
+                                            hidden_channels         = hyperparams.hidden_channels, 
+                                            out_channels            = hyperparams.color_channels,                                          
+                                            )
+    print(f"Saved model reloaded: {loaded_model})
+
+    # save model to wandb
+    wandb.log_model(saved_path, hyperparams.project_name, aliases=[f"epoch_{state.epoch+1}"])
+
+    # save and load checkpoint
+    saved_checkpoint_name = common_train.save_checkpoint(state, name="pix_checkpoint", folder="checkpoints")
+    common_train.load_checkpoint(hyperparams=hyperparams, state=state, path=saved_checkpoint_name)
+
+    # checkpoint2model
+    model = common_train.load_model_from_checkpoint(path=saved_checkpoint_name, device=state.device, cls=hyperparams.model_cls, 
+                                        in_channels             = hyperparams.in_channels, #hyperparams.n_input_vector_items, 
+                                        hidden_channels         = hyperparams.hidden_channels, 
+                                        out_channels            = hyperparams.color_channels,                                        
+                                        )
+
+    saved_path = common_train.save_model(model, name=hyperparams.project_name)
+
