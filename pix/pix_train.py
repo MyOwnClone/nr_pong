@@ -13,7 +13,7 @@ import torch
 import common_train
 from pix import pix_data
 from pix_hyperparams import Hyperparams
-from common_train import BaseTrainingState, get_elapsed_human_readable_time, print_info, save_model, TrainingCallbacks, log
+from common_train import BaseTrainingState, get_elapsed_human_readable_time, print_info, TrainingCallbacks, log
 from common_utils import SSIM_loss_fn
 
 

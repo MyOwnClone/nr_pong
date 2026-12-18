@@ -653,8 +653,6 @@ class NrPongPixModelV8_128_Modular(nn.Module):
                  middle_kernel_size     = 4, 
                  late_kernel_size       = 4,
                  out_kernel_size        = 4,
-
-                 stride_start           = 1,
                  stride_max             = 2,
 
                  padding                = 1,
@@ -780,13 +778,7 @@ class NrPongPixModelV10_64_Modular(nn.Module):
                      middle_hc_koef         = 4,
                      late_hc_koef           = 2,
     
-                     n_middle_layers        = 3,
-    
-                     in_kernel_size         = 4, 
-                     early_kernel_size      = 4,
-                     middle_kernel_size     = 4, 
-                     late_kernel_size       = 4,
-                     out_kernel_size        = 2,
+                     in_kernel_size         = 4,
     
                      stride_start           = 1,
                      stride_max             = 2,
@@ -817,13 +809,7 @@ class NrPongPixModelDCGAN_64_Modular(nn.Module):
                      middle_hc_koef         = 4,
                      late_hc_koef           = 2,
     
-                     n_middle_layers        = 3,
-    
-                     in_kernel_size         = 4, 
-                     early_kernel_size      = 4,
-                     middle_kernel_size     = 4, 
-                     late_kernel_size       = 4,
-                     out_kernel_size        = 2,
+                     in_kernel_size         = 4,
     
                      stride_start           = 1,
                      stride_max             = 2,
@@ -860,23 +846,7 @@ class PixelShuffler_32(nn.Module):
     def __init__(self, 
                  in_channels            = 1, 
                  hidden_channels        = 3, 
-                 out_channels           = 1, 
-
-                 early_hc_koef          = 4,
-                 middle_hc_koef         = 8,
-                 late_hc_koef           = 4,
-
-                 n_middle_layers        = 2, 
-
-                 in_kernel_size         = 4, 
-                 early_kernel_size      = 10,
-                 middle_kernel_size     = 4, 
-                 late_kernel_size       = 8,
-                 out_kernel_size        = 4, 
-
-                 hidden_activation_cls  = nn.ReLU,
-                 last_activation_cls    = nn.Tanh,
-                 dropout_prob           = 0.0
+                 out_channels           = 1,
                  ):
         super().__init__()
         self.stacked_layers = nn.Sequential(
@@ -892,23 +862,7 @@ class PixelShuffler_64(PixelShuffler_32):
     def __init__(self, 
                     in_channels            = 1, 
                     hidden_channels        = 3, 
-                    out_channels           = 1, 
-
-                    early_hc_koef          = 4,
-                    middle_hc_koef         = 8,
-                    late_hc_koef           = 4,
-
-                    n_middle_layers        = 2, 
-
-                    in_kernel_size         = 4, 
-                    early_kernel_size      = 10,
-                    middle_kernel_size     = 4, 
-                    late_kernel_size       = 8,
-                    out_kernel_size        = 4, 
-
-                    hidden_activation_cls  = nn.ReLU,
-                    last_activation_cls    = nn.Tanh,
-                    dropout_prob           = 0.0
+                    out_channels           = 1,
                     ):
         super().__init__()
         self.stacked_layers = nn.Sequential(
