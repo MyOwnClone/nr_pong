@@ -131,7 +131,7 @@ This project therefore exists as
 - `.mp3 files` - used as notification when training epoch completes (similar to Google Collab notifications). There are distinct sounds for loss going lower and higher.
 
 ## Known Issues
-- Occasional noise appearing on the game screen, more often when ball approaches edges of the screen. Could be solved by generating more samples of the "near edges" dataset and then training using that.
+- Occasional noise appearing on the game screen, more often when ball approaches edges of the screen. In theory, could be solved by generating more samples of the "near edges" dataset and then training using that.
 - Low sample efficiency - both rendering and physics model require in order of millions of samples to be successfully trained. Same applies to training times, which are around 20hrs on RTX 5090. For a problem of this complexity, sample efficiency should be much higher and training times much lower. Higher batch sizes speed up the training, but not significantly enough.
 - Model size/parameter count - both rendering and physics models require order of magnitude more parameters that would be intuitively expected for a problem of this class.
 
