@@ -1,8 +1,3 @@
-# on windows, use this to run: 
-# cd c:\work\monolith\code\nr_pong
-# conda activate pytorch-gpu-nightly
-# python viewer.py
-
 import copy
 import tkinter as tk
 import warnings
