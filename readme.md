@@ -26,7 +26,20 @@ This project therefore exists as
 - For inference: `Tkinter`
 - For browser inference: `ONNX Runtime - ORT`
 
+## Datasets
+
+| Type | Recommended number of samples  | Notes | How to generate |
+| --- | --- | --- | --- |
+| Renderer (pix) - grad | 2M | Grad - color with gradient as a background, colored paddles and ball, normal positions | Game->Sample Pix - Gradient |
+| Renderer (pix) - grad near edges | 500k | Grad near edges - color with gradient as a background, colored paddles and ball, samples where paddles and ball are near screen edges, which are normally undersampled | Game->Sample Pix - Gradient near edges |
+| Ball physics + collision detection + bounces | 8M | | Game->Sample ball physics |
+
 ## Neural network architectures
+
+| Model |  Parameter count   |  Layers   | Details |
+| --- | --- | --- | --- |
+| Renderer (pix), PixelShuffler_64 | 4 739 427 | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 |
+| Physics (phys), LSTMLinBNBidir | 932 635  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) |
 
 ### Rendering model - `pix`
 - Takes ball and paddle positions as input vector and produces 2D matrix of 3 channel pixel values (RGB).
@@ -38,6 +51,8 @@ This project therefore exists as
     - Pixel shuffler layer than basically trades the internal channels for higher spatial dimensions, resulting in upscaling effect described above.
 - There is an important problem of sampling all the various game states. If we just sampled normal gameplay, the states where the ball or paddles were at the edges of the screen would be undersampled. This lead to the appearance of noise every time the ball would go near the bounds or out of bounds of the game board. Therefore, separate dataset generation providing `_near_edges` samples is provided. This mostly solves the noise issues when approaching OOB positions.
     - The above also shows that the current approach could be a limitation for any more complex games where there is e.g. movement of the screen, objects disappearing and reappearing or when some game states occure only occasionally or are hardly reachable. These would not get enough samples and renderer would show wrong/noise image for those states. Similar limitation applies to physics model.
+- Usage of TanH is counter intuitive, it produces values of range -1 to 1, which do not map directly to usual pixel range of 0-1 (0-255 denormalized). Sigmoid would make more sense here. Left for future investigations.
+
 
 ### Physics model - `phys`
 - Simulates ball movement, bounces and collision detection with paddles.
@@ -93,6 +108,7 @@ This project therefore exists as
 - Model size/parameter count - both rendering and physics models require order of magnitude more parameters that would be intuitively expected for a problem of this class.
 
 # Future research
+- Investigate use of different activation functions for renderer model, Sigmoid would be more fitting for 0-1 output range.
 - Investigate how this approach scales to different arcade games.
 - Joint model: use one model for both rendering and physics
 
