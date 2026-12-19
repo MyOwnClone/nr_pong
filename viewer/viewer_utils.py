@@ -24,6 +24,8 @@ class PaddleMode(Enum):
 
 @dataclass
 class Params:
+    app_title               : int                   = "NrPong"
+
     # image parameters
     image_size              : int                   = 64 #64 #32
     image_shape             : tuple[int, int]       = (image_size, image_size)

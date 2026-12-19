@@ -35,6 +35,7 @@ class Window(Frame):
         self.rendering_model                            = rendering_model
         self.physics_model                              = physics_model
         self.got_reset                                  = False
+        self.scores                                     = [0, 0]
 
         # prepare states
         self.input_sequence                             = None
@@ -60,6 +61,7 @@ class Window(Frame):
         self.reset_btn.pack(side=tk.BOTTOM)
         self.pause_btn          = Button(self, text="Pause/Unpause", command=self.toggle_pause)
         self.pause_btn.pack(side=tk.BOTTOM, pady=0)
+
         self.render_trajectory_chk = Checkbutton(self, text="Render trajectory", command=self.toggle_trajectory_rendering)
         if self.params.render_trajectory:
             self.render_trajectory_chk.select()
@@ -216,10 +218,6 @@ class Window(Frame):
                 return PaddleMode.FOLLOW
 
     def update(self):
-        self.params.player_paddle_mode = self.get_ui_paddle_mode(self.right_paddle_mode_opt)            
-        self.params.npc_paddle_mode = self.get_ui_paddle_mode(self.left_paddle_mode_opt)
-
-
         # if not in simulation mode, all is controlled by UI sliders
         if self.params.simulation_mode == SimulationMode.NONE:
             self.pix_state.left_paddle_y        = self.left_slider.get()
@@ -277,6 +275,12 @@ class Window(Frame):
         self.after(self.params.refresh_interval_ms, self.refresh)
 
     def refresh(self):
+        # update paddle mode based on user preferences from UI
+        self.params.player_paddle_mode  = self.get_ui_paddle_mode(self.right_paddle_mode_opt)            
+        self.params.npc_paddle_mode     = self.get_ui_paddle_mode(self.left_paddle_mode_opt)
+
+        self.winfo_toplevel().wm_title(f"{self.params.app_title}: left: {self.scores[0]} right: {self.scores[1]}")
+
         if self.running:
             self.update()
         self.render()
@@ -340,12 +344,18 @@ class Window(Frame):
         self.ball_y_slider.set(self.pix_state.ball_y)
 
         # outside
-        self.reset_on_outside()
+        self.handle_ball_outside()
        
-    def reset_on_outside(self):
+    def handle_ball_outside(self):
         screen_width    = SCREEN_WIDTH
-        if self.pix_state.ball_x > (screen_width-BALL_DIAMETER//2) or (self.pix_state.ball_x < BALL_DIAMETER//2):
+        # over right edge, point for left player
+        if self.pix_state.ball_x > (screen_width-BALL_DIAMETER//2):
             self.reset()
+            self.scores[0] += 1
+        # over left edge, point for right player
+        if (self.pix_state.ball_x < BALL_DIAMETER//2):
+            self.reset()
+            self.scores[1] += 1
 
     def hybrid_simulate_physics(self):
         # do deterministic simulation
@@ -390,7 +400,7 @@ class Window(Frame):
         self.pix_state.ball_y += BALL_SPEED * self.dir[1]
 
         # outside
-        self.reset_on_outside()
+        self.handle_ball_outside()
 
         self.dir_changed = False
 
@@ -468,7 +478,7 @@ if __name__ == "__main__":
     # create window, app and event loop
     root = Tk()
     app = Window(params=app_params, device=inference_device, rendering_model=loaded_rendering_model, physics_model=loaded_physics_model)
-    root.wm_title("NrPong")
+    root.wm_title(app_params.app_title)
     root.geometry(f"{app_params.window_width}x{app_params.window_height}")
     root.bind("<Up>", app.on_up_key)
     root.bind("<Down>", app.on_down_key)
