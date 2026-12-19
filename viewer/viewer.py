@@ -117,7 +117,6 @@ class Window(Frame):
         self.running = not self.running
 
     def reset(self):
-        print(f"Got reset")
         self.dir                = get_random_dir()
 
         if self.params.random_reset_position:
