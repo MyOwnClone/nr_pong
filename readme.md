@@ -1,6 +1,12 @@
+# NrPong - game as a neural net
+
 How does the emulated pong look in inference desktop app:
 
 ![inference mode screenshot](docs/image.png)
+
+Same neural network pong exported as ONNX running in browser:
+
+![alt text](docs/image2.png)
 
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
@@ -32,10 +38,13 @@ This project shows what it takes to emulate the visuals and behavior of classic 
 It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
 Users can observe the "template" PyGame's code, can generate training dataset using that template game, can train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game.
 
+## Game vs Neural network
+The actual comparison of the Python game vs the neural network implementation are heavily unfavorable towards neural net implementation: Python code is around 40kB, neural networks implementing similar functionality have around 20MBs. That is multiple OOM larger on just a storage metrics, but the neural network implementation also needs more compute and memory.
+
 ## Why do this at all?
 It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
-This project therefore exists as 
-1. Technical curiosity 
+This project therefore exists as:
+1. Technical curiosity a tech demo
 2. Research into turning deterministic videogames to stochastic deep learning models 
 3. Research into neural rendering 
 4. Research into time series modelling to simulate game physics using recurrent neural networks. 
@@ -46,6 +55,10 @@ This project therefore exists as
 - For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`)
 - For inference: `Tkinter`
 - For browser inference: `ONNX Runtime - ORT`
+
+## FAQ
+- Q: Could the renderer resolution be better?
+- A: Yes, it would just require larger neural network (more layers, more parameters), which would take longer time to train.
 
 ## Datasets
 
@@ -137,8 +150,12 @@ This project therefore exists as
 
 # Future research
 - Investigate use of different activation functions for renderer model, Sigmoid would be more fitting for 0-1 output range.
-- Investigate how this approach scales to different arcade games.
 - Joint model: use one model for both rendering and physics
+- Investigate how this approach scales to different arcade games.
+
+# Could this scale to more complex games?
+- Similar approach can be used to other similarly complex arcade games, presumably the ones with just one screen without "camera" movement. Anything more complex with objects disappearing and reappearing would probably require different neural architecture and overal setup.
+- Rendering wise this approach scales to more complex scenes, I already tested it few years back. I prepared a dataset within Unity with 3D character and trained ad hoc neural renderer that was able to render this scene, including vertical axis rotation of the 3d model and model casting proper shadows.
 
 # References
 ## Renderer model:
