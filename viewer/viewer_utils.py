@@ -49,7 +49,7 @@ class Params:
 
     # window parameters
     window_width            : int                   = canvas_size
-    window_height           : int                   = 800
+    window_height           : int                   = 900
     always_on_top           : bool                  = False
 
     # simulation settings

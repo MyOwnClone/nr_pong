@@ -68,6 +68,22 @@ class Window(Frame):
         if self.params.render_positions:
             self.render_positions_chk.select()
         self.render_positions_chk.pack(side=tk.BOTTOM, pady=0)
+        left_paddle_modes = ["None", "Follow"]
+        right_paddle_modes = ["None", "Follow", "Player"]
+        self.left_paddle_mode_opt = StringVar(value="Follow")
+        self.right_paddle_mode_opt = StringVar(value="Follow")
+
+        self.left_paddle_mode_option = OptionMenu(self, self.left_paddle_mode_opt, *left_paddle_modes)
+        self.left_paddle_mode_option.pack(side=tk.BOTTOM)
+        self.left_paddle_mode_label = Label(self, anchor="w")        
+        self.left_paddle_mode_label.config(text="Left paddle mode:")
+        self.left_paddle_mode_label.pack(side=tk.BOTTOM)
+
+        self.right_paddle_mode_option = OptionMenu(self, self.right_paddle_mode_opt, *right_paddle_modes)
+        self.right_paddle_mode_option.pack(side=tk.BOTTOM)
+        self.right_paddle_mode_label = Label(self, anchor="w")        
+        self.right_paddle_mode_label.config(text="Rigth paddle mode:")
+        self.right_paddle_mode_label.pack(side=tk.BOTTOM)
         self.refresh()
 
     def toggle_positions_rendering(self):
@@ -190,7 +206,20 @@ class Window(Frame):
             
         return ImageTk.PhotoImage(pil_img)
 
+    def get_ui_paddle_mode(self, opt):
+        match opt.get():
+            case "None":
+                return PaddleMode.NONE
+            case "Player":
+                return PaddleMode.PLAYER
+            case "Follow":
+                return PaddleMode.FOLLOW
+
     def update(self):
+        self.params.player_paddle_mode = self.get_ui_paddle_mode(self.right_paddle_mode_opt)            
+        self.params.npc_paddle_mode = self.get_ui_paddle_mode(self.left_paddle_mode_opt)
+
+
         # if not in simulation mode, all is controlled by UI sliders
         if self.params.simulation_mode == SimulationMode.NONE:
             self.pix_state.left_paddle_y        = self.left_slider.get()
