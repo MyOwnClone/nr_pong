@@ -1,3 +1,5 @@
+How does the emulated pong look in inference desktop app:
+
 ![inference mode screenshot](docs/image.png)
 
 ## Development workflow
@@ -55,7 +57,7 @@ This project therefore exists as
 
 
 ### Physics model - `phys`
-- Simulates ball movement, bounces and collision detection with paddles.
+- Simulates ball's movement, bounces and collision detection with paddles.
 - Is similar to multivariate time series prediction problem, where based on sequence of past values (or a vector of values in this case), we predict the next value vector.
 - Sequence consists of N past state vectors. Each vector describes the scene: paddle positions, ball position and direction, whether the game was reset after loss, etc.
 - Physics model predicts new state vector for time N+1. This is used for rendering the scene in the current frame. This new prediction is then appended to the list of past prediction and they are together fed to the simulation neural network for next step.

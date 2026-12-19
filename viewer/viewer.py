@@ -60,7 +60,19 @@ class Window(Frame):
         self.reset_btn.pack(side=tk.BOTTOM)
         self.pause_btn          = Button(self, text="Pause/Unpause", command=self.toggle_pause)
         self.pause_btn.pack(side=tk.BOTTOM, pady=0)
+        self.render_trajectory = Checkbutton(self, text="Render trajectory", command=self.toggle_trajectory)
+        self.render_trajectory.select()
+        self.render_trajectory.pack(side=tk.BOTTOM, pady=0)
+        self.render_positions = Checkbutton(self, text="Render positions", command=self.toggle_positions)
+        self.render_positions.select()
+        self.render_positions.pack(side=tk.BOTTOM, pady=0)
         self.refresh()
+
+    def toggle_positions(self):
+        self.params.render_positions = not self.params.render_positions
+
+    def toggle_trajectory(self):
+        self.params.render_trajectory = not self.params.render_trajectory
 
     def player_slider_discretization(self, value):
         value = int(value)
