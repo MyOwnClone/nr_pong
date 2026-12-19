@@ -5,8 +5,27 @@ How does the emulated pong look in inference desktop app:
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
 
-## Artistic direction
-I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first).
+## Visual parity with original
+- I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
+- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
+
+
+## Requirements
+
+- Python 3.14.
+- Inference tested on Mac, Linux (Ubuntu 26.4), Windows.
+- Training tested on Linux (Ubuntu 26.4) and Mac. For faster training, dedicated GPU is recommended.
+- 6GB for generated datasets.
+- Weights and biases account for accessing training plots. You can use `enable_wandb=False` to disable WandB integration.
+
+
+
+## Installation
+`python -m venv .venv`
+
+`source .venv/bin/activate`
+
+`pip install -r requirements.txt`
 
 ## What is this?
 This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
@@ -88,7 +107,7 @@ This project therefore exists as
 3. Open http://0.0.0.0:8000/index.html in their browser.
 
 ## Project structure
-- `bash` - helper bash scripts
+- `bash` - helper bash scripts to start dataset generation
 - `dataset` - `pix` - rendering dataset, `phys` - ball physics dataset
 - `experiments` - various short experiment jupyter notebooks
 - `game` - subproject which is used to generate training datasets both for rendering and physics. It is essentially an implementation of Pong game in PyGame, which serves as precursor for neural network pong. Neural network pong is trained based on data sampled from this game.
@@ -97,7 +116,14 @@ This project therefore exists as
 - `pix` - training code, jupyter notebooks and supporting code for training the renderer model
 - `viewer` - subproject that contains application that runs locally on user's computer allowing them to play/observe the game. It runs the renderer and physics neural networks in inference mode.
 - `webviewer` - subproject that contains web application that can run in user's browser allowing them to play/observe the game. It runs the renderer and physics neural networks in inference mode. Both models need to be exported to ONNX to support this. The webviewer application itself is written in pure JS and uses ONNX runtime as only dependency. No NodeJS needed.
-- `common_train.py` and `common_utils.py` - thin layer built on top of PyTorch, matplotlib, Pillow and Weights and biases, used for training.
+- `common_train.py` and `common_utils.py` - thin layer built on top of PyTorch, matplotlib, Pillow and Weights and biases, used for training, features:
+    - time estimations for when next epoch is completed, and how much time the whole training will take (based on timing for 1st epoch)
+    - WandB integration
+    - smart naming of checkpoints and WandB runs based on selected hyperparameters
+    - audio notifications upon epoch completion, distinct sounds for lower loss than previous (success sound) and greater loss than previous (failure sound)
+    - custom reporting, checkpoint and test callbacks
+    - support for training resume from older checkpoints
+    - simple custom logger
 - `ds_scatter.py` - helper tool which shows scatter plot of all positions sampled in the phys dataset
 - `ds_viewer.py` - helper tool which allows user to browse physics dataset samples
 - `math2d.py` - collision detection that is used in the `game` subproject, which is used for generating training dataset. Also used in viewer.py when user sets deterministic simulation mode instead of neural network sim.
