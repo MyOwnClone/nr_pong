@@ -46,41 +46,53 @@ class Window(Frame):
 
         # prepare UI
         self.pack(fill=BOTH, expand=1)
-        self.img                = Label(self, image=self.render_image(), width=self.params.canvas_size, height=self.params.canvas_size)
+        self.img                = Label(self, image=None, width=self.params.canvas_size, height=self.params.canvas_size)
         self.img.pack(side=tk.TOP)
-        self.left_slider        = create_slider(self.params, self.master, "left paddle",    self.params.default_left,   tk.LEFT,    from_value=PADDLE_HEIGHT // 2,  max_value=params.max_pos_value - PADDLE_HEIGHT // 2)
-        self.right_slider       = create_slider(self.params, self.master, "right paddle",   self.params.default_right,  tk.RIGHT,   from_value=PADDLE_HEIGHT // 2,  max_value=params.max_pos_value - PADDLE_HEIGHT // 2, callback=self.player_slider_discretization if params.player_paddle_mode == PaddleMode.PLAYER and params.player_paddle_discrete else None)
-        self.ball_x_slider      = create_slider(self.params, self.master, "ball x",         self.params.default_ball_x, tk.BOTTOM,  from_value=0,                   max_value=params.max_pos_value, orient=HORIZONTAL, pady=100 )
-        self.ball_y_slider      = create_slider(self.params, self.master, "ball y",         self.params.default_ball_y, tk.BOTTOM,  from_value=0,                   max_value=params.max_pos_value, orient=VERTICAL, pady=0, )
-        self.reset_btn          = Button(self, text="Reset", command=self.reset)
-        self.reset_btn.pack(side=tk.BOTTOM)
-        self.pause_btn          = Button(self, text="Pause/Unpause", command=self.toggle_pause)
-        self.pause_btn.pack(side=tk.BOTTOM, pady=0)
 
-        self.render_trajectory_chk = Checkbutton(self, text="Render trajectory", command=self.toggle_trajectory_rendering)
+        self.game_controls_frame = Frame(self)
+        self.left_slider        = create_slider(self.params, self.game_controls_frame, "left paddle",    self.params.default_left,   from_value=PADDLE_HEIGHT // 2,  max_value=params.max_pos_value - PADDLE_HEIGHT // 2)
+        self.left_slider.grid(row=1, column=0)
+        self.right_slider       = create_slider(self.params, self.game_controls_frame, "right paddle",   self.params.default_right,  from_value=PADDLE_HEIGHT // 2,  max_value=params.max_pos_value - PADDLE_HEIGHT // 2, callback=self.player_slider_discretization if params.player_paddle_mode == PaddleMode.PLAYER and params.player_paddle_discrete else None)
+        self.right_slider.grid(row=1, column=2)
+        self.ball_x_slider      = create_slider(self.params, self.game_controls_frame, "ball x",         self.params.default_ball_x, from_value=0,                   max_value=params.max_pos_value, orient=HORIZONTAL )
+        self.ball_x_slider.grid(row=0, column=1)
+        self.ball_y_slider      = create_slider(self.params, self.game_controls_frame, "ball y",         self.params.default_ball_y, from_value=0,                   max_value=params.max_pos_value, orient=VERTICAL)
+        self.ball_y_slider.grid(row=2, column=1)
+        self.game_controls_frame.pack(side=tk.BOTTOM)
+
+        self.options_frame = Frame(self)        
+        self.render_trajectory_chk = Checkbutton(self.options_frame, text="Render trajectory", command=self.toggle_trajectory_rendering)
         if self.params.render_trajectory:
             self.render_trajectory_chk.select()
-        self.render_trajectory_chk.pack(side=tk.BOTTOM, pady=0)
-        self.render_positions_chk = Checkbutton(self, text="Render positions", command=self.toggle_positions_rendering)
+        self.render_trajectory_chk.grid(row=0, column=0)
+        self.render_positions_chk = Checkbutton(self.options_frame, text="Render positions", command=self.toggle_positions_rendering)
         if self.params.render_positions:
             self.render_positions_chk.select()
-        self.render_positions_chk.pack(side=tk.BOTTOM, pady=0)
+        self.render_positions_chk.grid(row=0, column=1)
         left_paddle_modes = ["None", "Follow"]
         right_paddle_modes = ["None", "Follow", "Player"]
         self.left_paddle_mode_opt = StringVar(value="Follow")
         self.right_paddle_mode_opt = StringVar(value="Follow")
 
-        self.left_paddle_mode_option = OptionMenu(self, self.left_paddle_mode_opt, *left_paddle_modes)
-        self.left_paddle_mode_option.pack(side=tk.BOTTOM)
-        self.left_paddle_mode_label = Label(self, anchor="w")        
+        self.left_paddle_mode_option = OptionMenu(self.options_frame, self.left_paddle_mode_opt, *left_paddle_modes)
+        self.left_paddle_mode_option.grid(row=1, column=1)
+        self.left_paddle_mode_label = Label(self.options_frame, anchor="w")        
         self.left_paddle_mode_label.config(text="Left paddle mode:")
-        self.left_paddle_mode_label.pack(side=tk.BOTTOM)
+        self.left_paddle_mode_label.grid(row=1, column=0)
 
-        self.right_paddle_mode_option = OptionMenu(self, self.right_paddle_mode_opt, *right_paddle_modes)
-        self.right_paddle_mode_option.pack(side=tk.BOTTOM)
-        self.right_paddle_mode_label = Label(self, anchor="w")        
+        self.right_paddle_mode_option = OptionMenu(self.options_frame, self.right_paddle_mode_opt, *right_paddle_modes)
+        self.right_paddle_mode_option.grid(row=2, column=1)
+        self.right_paddle_mode_label = Label(self.options_frame, anchor="w")        
         self.right_paddle_mode_label.config(text="Rigth paddle mode:")
-        self.right_paddle_mode_label.pack(side=tk.BOTTOM)
+        self.right_paddle_mode_label.grid(row=2, column=0)        
+
+        self.reset_btn          = Button(self.options_frame, text="Reset", command=self.reset)
+        self.reset_btn.grid(row=3, column=0)
+        self.pause_btn          = Button(self.options_frame, text="Pause/Unpause", command=self.toggle_pause)
+        self.pause_btn.grid(row=3, column=1)
+
+        self.options_frame.pack(side=tk.BOTTOM)
+
         self.refresh()
 
     def toggle_positions_rendering(self):
@@ -262,7 +274,10 @@ class Window(Frame):
 
 
     def render(self):
-        img_data = self.render_image()
+        if self.rendering_model:
+            img_data = self.render_image()
+        else:
+            img_data = None
         self.img.config(image=img_data)
         self.img.image = img_data
         self.img.place(x=0, y=0)
