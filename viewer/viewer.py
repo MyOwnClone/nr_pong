@@ -330,8 +330,11 @@ class Window(Frame):
         if self.params.print_simulation_updates:
             print(f"Simulation: pos_x={self.pix_state.ball_x:.2f}, pos_y={self.pix_state.ball_y:.2f}, dir_x={dir_x:.2f}, dir_y={dir_y:.2f}, dir_changed={self.dir_changed}")
 
-        if self.params.npc_paddle_mode is not PaddleMode.NONE:
+        if self.params.npc_paddle_mode is PaddleMode.FOLLOW:
             self.left_slider.set(self.pix_state.left_paddle_y)
+
+        if self.params.player_paddle_mode is PaddleMode.FOLLOW:
+            self.right_slider.set(self.pix_state.right_paddle_y)
         
         self.ball_x_slider.set(self.pix_state.ball_x)
         self.ball_y_slider.set(self.pix_state.ball_y)
