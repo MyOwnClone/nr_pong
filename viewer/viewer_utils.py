@@ -43,15 +43,15 @@ class Params:
     # rendering parameters
     framerate               : int                   = 60
     refresh_interval_ms     : int                   = 1000//framerate
-    canvas_size             : int                   = 300
+    canvas_size             : int                   = 400
     tick_interval           : float            = 0.1
     print_rendering_input   : bool                  = False
     render_trajectory       : bool                  = True
     render_positions        : bool                  = True
 
     # window parameters
-    window_width            : int                   = 400
-    window_height           : int                   = 900
+    window_width            : int                   = canvas_size
+    window_height           : int                   = 800
     always_on_top           : bool                  = False
 
     # simulation settings
