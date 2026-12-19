@@ -875,3 +875,22 @@ class PixelShuffler_64(PixelShuffler_32):
 
     def forward(self, x):
         return self.stacked_layers(x)
+
+
+class PixelShufflerSigmoid_64(PixelShuffler_32):
+    def __init__(self, 
+                    in_channels            = 1, 
+                    hidden_channels        = 3, 
+                    out_channels           = 1,
+                    ):
+        super().__init__()
+        self.stacked_layers = nn.Sequential(
+            self.make_upscale(in_channels, hidden_channels, upscale_factor=4),
+            self.make_upscale(hidden_channels, hidden_channels),            
+            self.make_upscale(hidden_channels, hidden_channels),
+            nn.Conv2d(in_channels=hidden_channels, out_channels=out_channels, kernel_size=1, stride=1, padding=0),
+            nn.Sigmoid()
+        )
+
+    def forward(self, x):
+        return self.stacked_layers(x)

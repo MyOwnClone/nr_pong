@@ -185,7 +185,7 @@ class Window(Frame):
                 # pos scaled by canvas size
                 ball_x_canvas = (self.pix_state.ball_x/self.params.max_pos_value)*self.params.canvas_size
                 ball_y_canvas = (self.pix_state.ball_y/self.params.max_pos_value)*self.params.canvas_size
-                draw_img.text((ball_x_canvas, ball_y_canvas), text=f"{self.pix_state.ball_x},{self.pix_state.ball_y}", fill="black")
+                draw_img.text((ball_x_canvas, ball_y_canvas), text=f"{self.pix_state.ball_x},{self.pix_state.ball_y}", fill="red")
 
                 # render paddle positions
                 left_paddle_y = self.pix_state.left_paddle_y
@@ -196,8 +196,8 @@ class Window(Frame):
                 right_paddle_y_canvas = (self.pix_state.right_paddle_y/self.params.max_pos_value) * self.params.canvas_size
 
                 # paddles
-                draw_img.text((0, left_paddle_y_canvas), text=f"0,{left_paddle_y}", fill="black")
-                draw_img.text((self.params.canvas_size-50, right_paddle_y_canvas), text=f"0,{right_paddle_y}", fill="black")
+                draw_img.text((0, left_paddle_y_canvas), text=f"{left_paddle_y}", fill="blue")
+                draw_img.text((self.params.canvas_size-25, right_paddle_y_canvas), text=f"{right_paddle_y}", fill="red")
 
             
         return ImageTk.PhotoImage(pil_img)
