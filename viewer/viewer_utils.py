@@ -50,7 +50,7 @@ class Params:
     render_positions        : bool                  = True
 
     # window parameters
-    window_width            : int                   = canvas_size
+    window_width            : int                   = 400
     window_height           : int                   = 900
     always_on_top           : bool                  = False
 
@@ -79,10 +79,9 @@ def center_window(app_params, window):
     window.geometry(f"+{x}+{y}")
 
 
-def create_slider(params: Params, master, label, default_value, side, orient=VERTICAL, pady=0, from_value=0, max_value=400, callback=None):
+def create_slider(params: Params, master, label, default_value, orient=VERTICAL, from_value=0, max_value=400, callback=None):
     slider                  = Scale(master, from_=from_value, to=max_value, tickinterval=params.tick_interval, orient=orient, label=label, command=callback)
     slider.set(default_value)
-    slider.pack(side=side, pady=pady)
     return slider
 
 
