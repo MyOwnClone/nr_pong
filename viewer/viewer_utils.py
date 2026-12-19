@@ -41,7 +41,7 @@ class Params:
     # rendering parameters
     framerate               : int                   = 60
     refresh_interval_ms     : int                   = 1000//framerate
-    canvas_size             : int                   = 600
+    canvas_size             : int                   = 300
     tick_interval           : float            = 0.1
     print_rendering_input   : bool                  = False
     render_trajectory       : bool                  = True
@@ -49,7 +49,7 @@ class Params:
 
     # window parameters
     window_width            : int                   = canvas_size
-    window_height           : int                   = 1000
+    window_height           : int                   = 800
     always_on_top           : bool                  = False
 
     # simulation settings
@@ -57,7 +57,7 @@ class Params:
     print_simulation_updates: bool                  = False
     random_reset_position   : bool                  = True
     npc_paddle_mode         : PaddleMode            = PaddleMode.FOLLOW #FOLLOW # NonPlayerPaddleMode.NONE
-    player_paddle_mode      : PaddleMode            = PaddleMode.PLAYER
+    player_paddle_mode      : PaddleMode            = PaddleMode.FOLLOW
 
     # inputs
     player_paddle_discrete: bool                    = False
