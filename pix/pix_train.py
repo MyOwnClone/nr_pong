@@ -263,4 +263,5 @@ def train(hyperparams: Hyperparams):
                                         )
 
     saved_path = common_train.save_model(model, name=hyperparams.project_name)
+    return state
 
