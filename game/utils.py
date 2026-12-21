@@ -62,7 +62,7 @@ def save_screenshot(surface : pygame.Surface, filename : str, directory : str, e
 
     # if you get errors here, but device has a lot of free space, it will be probably a INODE problem, you are out of free inodes...
     # use `df -hi`` and check the IFree value for /dev/nvme*, if it is 0, you need to move some files out of that partition
-    pygame.image.save(surface, filename) 
+    pygame.image.save_extended(surface, filename)
     return filename
 
 def create_dir_if_non_existent(path_and_filename : str)->None:
