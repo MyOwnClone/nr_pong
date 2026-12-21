@@ -141,27 +141,65 @@ Providing two versions of datasets generated with different versions of this cod
 
 ## How to run and replicate
 
-`source .venv/bin/activate`
+### If you want to generate both phys and pix datasets yourself
 
-### if you want to generate both phys and pix datasets yourself
+0. Preparation
+    - Make sure to follow [Dependencies for dataset generation](#Dependencies-for-dataset-generation)
+    - `cd <this-repo-folder>`
+    - Create dataset folders, preferrably outside this repository, otherwise VSCode may hang or fail to run commands. Change the paths if you prefer datasets elsewhere: 
+        - create subfolders in your preferred location:
+            - `mkdir -p <dataset_location>/phys`
+            - `mkdir -p <dataset_location>/pix/randomized_grad`
+            - `mkdir -p <dataset_location>/pix/randomized_near_edges_grad`
+        - for example:
+            - `mkdir -p ~/datasets/nr_pong/new/phys`
+            - `mkdir -p ~/datasets/nr_pong/new/pix/randomized_grad`
+            - `mkdir -p ~/datasets/nr_pong/new/pix/randomized_near_edges_grad`
+    - bash: `source .ds-gen-venv/bin/activate`
+    - If you wanna use VSCode launch items, make sure to select `.ds-gen-venv` as interpreter.
 1. Generate color images in normal mode:
-    -
-    - Run `Game->Sample Pix - Gradient` using VS Code launch item
-2. Run `Game->Sample Pix - Gradient Near Edges` or shell script, generate at least 500k of samples.
-3. Run `Game->Sample ball physics`, generate at least 8M samples.
+    - Bash `python game/game.py --gradient --dataset_export_path=<ds-folder>`, for example: `python game/game.py --gradient --dataset_export_path=~/datasets/nr_pong/new/`
+    - Or use VSCode launch item: `Game->Sample Pix - Gradient`
+    - Wait till the app generates at least 2M samples.
+2. Generate edge case images:
+    - Bash `python game/game.py --gradient-edge --dataset_export_path=<ds-folder>`, for example: `python game/game.py --gradient-edge --dataset_export_path=~/datasets/nr_pong/new/`
+    - Or use VSCode launch item: `Game->Sample Pix - Gradient Near Edges`.
+    - Wait till the app generates at least 500k samples.
+3. Run ball physics and collision detection samples
+    - Bash `python game/game.py --phys --dataset_export_path=<ds-folder>`, for example: `python game/game.py --phys --dataset_export_path=~/datasets/nr_pong/new/`
+    - Or use VSCode launch item: `Game->Sample ball physics`.
+    - Generate at least 8M samples.
 
 
 ### Training
-1. Use the `pix/train_pix_color_grad.ipynb` notebook, adjust dataset paths first, then run all cells, this will train renderer model. This can take some tens of hours, on RTX5090.
-2. Use the `phys/train_physics.ipynb` notebook, adjust the dataset paths first, then run all cells, this will train the physics model. This can too take few tens of hours, on RTX5090.
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Use the `pix/train_pix_color_grad.ipynb` notebook, adjust dataset paths first, then run all cells, this will train renderer model. This can take some tens of hours, on RTX5090. TODO add runtime from W&B
+2. Use the `phys/train_physics.ipynb` notebook, adjust the dataset paths first, then run all cells, this will train the physics model. This can too take few tens of hours, on RTX5090. TODO add runtime from W&B
 
 ### Inference
-1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` to convert the training checkpoints to models. Note the model paths after conversion.
-2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
-3. Run the `viewer.py`.
 
-### Inference in browser
-1. Run `nr_pong/onnx_export.ipynb` to convert your rendering and phys model checkpoints to ONNX models. Copy the ONNX files to the webviewer subfolder.
+
+#### Run the game - if you trained your models
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` to convert the training checkpoints to models. Checkpoints are created during training and their filenames are logged. Note the model paths after conversion.
+2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
+3. Run `python viewer.py` or TODO
+
+#### Just run the game - Inference in desktop UI app
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Run `python viewer.py` or TODO
+
+#### Just run the game - Inference in browser
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` to convert your rendering and phys model checkpoints to ONNX models. Copy the ONNX files to the webviewer subfolder.
 2. Run `python3 -m http.server` in the webviewer folder.
 3. Open http://0.0.0.0:8000/index.html in their browser.
 
