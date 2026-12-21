@@ -188,3 +188,6 @@ Providing two versions of datasets generated with different versions of this cod
 # AI usage statement
 - No coding AI or agent was used in making this project.
 - The only AI involved in development of this project were occasional "AI overview" or "AI search" search results in Google Search or Duck Duck Go.
+
+# Data used:
+- training epoch completion notification sounds are from: https://samplefocus.com/

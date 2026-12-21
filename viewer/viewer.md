@@ -1,10 +1,23 @@
 # model history:    
 ## best models so far:
 ### phys:   
-- "phys/models/phys_model__18.09_2026_08_10_epoch_186.pth"
+- "models/phys/nr-pong-physics_ep130_LSTMLinBNBidir_lr001_hd128_nl3_bs8192_sl10_dsfr1_gcn1.0_drp0.1_20.12_2026_10_16_loss_tr_6.425435e-04_tst_5.680417e-04.pth_20.12_2026_10_17_.pth"
   
 ### pix:
-- "pix/models/grad-dsv4-shuffler-hc64-relu-tanh-fracs-1-0.5_model__31.07_2026_04_03_.pth"#
+- "models/pix/nr-pong-pix_PixelShuffler_64_lr001_hd96_bs8_dsfrac1.0,0.5_ogds_nb3_20.12_2026_13_56_epoch_40_loss_tr_5.649908e-03_tst_5.426513e-03.pth_20.12_2026_16_10_.pth"
+
+## older good models:
+### pix:
+- "pix/models/nr-pong-pix_PixelShuffler_64_lr001_hd96_bs8_dsfrac1.0,0.5_ogds_nb3_20.12_2026_13_56_epoch_40_loss_tr_5.649908e-03_tst_5.426513e-03.pth_20.12_2026_16_10_.pth" 
+- "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_15_28_.pth"
+- "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_16_37_.pth" 
+- "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_16_22_.pth"
+- "pix/models/bw-dsv4-shuffler-hc96-relu-tanh-fracs-1-0.5_model__30.07_2026_09_13_epoch_16_18.12_2026_15_28_.pth" 
+- "pix/models/grad-dsv4-shuffler-hc64-relu-tanh-fracs-1-0.5_model__31.07_2026_04_03_.pth"
+
+### phys:
+- "phys/models/nr-pong-physics-v13_NrPongPhysLSTMLinBN_lr0.005_hd128_nl3_dsfrac1_bs8192_seplen14__model__02.11_2026_08_08_epoch_66_loss_tr_3.401572e-04_tst_3.491572e-04.pth"
+- "phys/models/nr-pong-physics-v13_NrPongPhysLSTMProjLinLN_lr0.005_hd64_nl3_dsfrac1_bs8192__model__30.10_2026_08_13_epoch_71_loss_tr_3.418375e-04_tst_3.526615e-04.pth"
 
 ## models used/tested so far:
 ### phys:
