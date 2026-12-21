@@ -1,5 +1,12 @@
 # Idea
 
+# Prior work
+
+## DCGAN inspiration
+https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
+
+## LSTMs
+
 # On implementation of game used to generate the dataset
 
 # Renderer

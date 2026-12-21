@@ -182,6 +182,7 @@ Providing two versions of datasets generated with different versions of this cod
 
 # References
 ## Renderer model:
+- original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
 - torch.nn.ConvTranspose2d vs torch.nn.Upsample https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
 - How to get rid of checkerboard artifacts https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts
 ## Physics - 2D ball movement and collision detection model
