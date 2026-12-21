@@ -1,12 +1,12 @@
 # NrPong - what it takes to convert classical arcade game to a neural net?
 
-How does the emulated pong look in inference desktop app:
+How does the emulated pong look in inference desktop app using PyTorch and Tkinter:
 
-![inference model screenshot](docs/image-1.png)
+![inference model screenshot](docs/readme/tkinter-pytorch.png)
 
 Same neural network pong exported as ONNX running in browser:
 
-![web viewer](docs/image-2.png)
+![web viewer](docs/readme/web-onnx.png)
 
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
