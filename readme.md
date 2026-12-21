@@ -36,14 +36,18 @@ All research and development was done manually. Please note that major part of t
 
 ## Installation
 
-### Linux
-On Linux you need to use conda because it has Pygame build with PNG support
-1. Install Conda or Anaconda: https://www.anaconda.com/docs/getting-started/installation
+### Dependencies for dataset generation
+1. create venv `python -m venv .ds-gen-venv`
+2. activate venv `source .ds-gen-venv/bin/activate`
+3. install dependencies `pip install -r ds-gen-requirements.txt`
+4. verify by starting `python game/game.py` should start the pygame nrpong implementation, with right paddle controllable by player
 
-### Mac
-`python -m venv .venv`
-`source .venv/bin/activate`
-`pip install -r requirements.txt`
+### Dependencies for training and inference
+0. `deactivate` to deactivate any previous active venv
+1. create venv `python -m venv .train-infer-venv`
+2. activate venv `source .train-infer-venv/bin/activate`
+3. install dependencies `pip install -r train-infer-requirements.txt`
+4. verify by starting `python viewer/viewer.py` which will load both pre-trained neural networks and start the neural version of the pong
 
 ## What is this?
 This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
