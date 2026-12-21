@@ -52,7 +52,7 @@ This project therefore exists as:
 
 ## Libraries used
 - For dataset generation: `PyGame`
-- For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`)
+- For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`), `torchmetrics` (for SSIM loss used in renderer training)
 - For inference: `Tkinter`
 - For browser inference: `ONNX Runtime - ORT`
 
