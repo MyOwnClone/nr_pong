@@ -112,6 +112,8 @@ def parse_args() -> Namespace:
     parser.add_argument("--black-white-edge",
                         help="generate pix samples black and white, randomize near edge", action="store_true")
 
+    parser.add_argument("--dataset_export_path", help="Set path where dataset should be created. Note that VSCode may crash when opening folders with too many files and therefore it's better to keep the dataset off the project folder.")
+
     args = parser.parse_args()
     return args
 
@@ -120,7 +122,6 @@ def main()->None:
         GameSettings.seed = time.time()
 
     random.seed(GameSettings.seed)
-
 
     # parse CLI arguments
     args = parse_args()
@@ -191,16 +192,22 @@ def main()->None:
     game_state.reset(verbose=True)
 
     # path name preparation
-    pix_dataset_path = os.path.join("dataset", "new", "pix", get_dataset_folder_name(GameSettings.game_mode, GameSettings.rendering_mode))
-    phys_dataset_path = os.path.join("dataset", "new", "phys")
+    pix_dataset_path    = os.path.join("pix", get_dataset_folder_name(GameSettings.game_mode, GameSettings.rendering_mode))
+    phys_dataset_path   = os.path.join("phys")
 
     # sampling preparation
     if GameSettings.sample_state_and_pix:
+        if not args.dataset_export_path:
+            raise RuntimeError(f"--dataset_export_path needs to be set!")
+        pix_dataset_path = os.path.join(args.dataset_export_path, pix_dataset_path)
         pix_header_filename = os.path.join(pix_dataset_path, "header.csv")
         utils.save_as_csv(filename=pix_header_filename, append=False, values=game_state.get_pix_field_names())
         common_utils.save_metadata(os.path.join(pix_dataset_path, "metadata.json"), common_utils.Metadata(max_pos_value=MAX_POS_VALUE))
 
     if GameSettings.sample_ball:
+        if not args.dataset_export_path:
+            raise RuntimeError(f"--dataset_export_path needs to be set!")
+        phys_dataset_path = os.path.join(args.dataset_export_path, phys_dataset_path)
         phys_header_filename = os.path.join(phys_dataset_path, "header.csv")
         utils.save_as_csv(filename=phys_header_filename, append=False, values=game_state.get_phys_field_names())
         common_utils.save_metadata(os.path.join(phys_dataset_path, "metadata.json"), common_utils.Metadata(max_pos_value=MAX_POS_VALUE))

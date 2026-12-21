@@ -11,7 +11,7 @@ from pix_hyperparams import Hyperparams
 import common_train
 import wandb
 from common_train import BaseTrainingState, get_elapsed_human_readable_time, print_info, TrainingCallbacks, log
-from common_utils import SSIM_loss_fn
+from train_utils import SSIM_loss_fn
 from pix import pix_data
 
 

@@ -57,7 +57,7 @@
             "type": "debugpy",
             "request": "launch",
             "program": "game/game.py",
-            "args": ["--phys"],
+            "args": ["--phys", "--dataset_export_path=../datasets/nr_pong/new/"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
@@ -83,7 +83,7 @@
             "type": "debugpy",
             "request": "launch",
             "program": "game/game.py",
-            "args": ["--gradient"],
+            "args": ["--gradient", "--dataset_export_path=../datasets/nr_pong/new/"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
@@ -96,7 +96,7 @@
             "type": "debugpy",
             "request": "launch",
             "program": "game/game.py",
-            "args": ["--gradient-edge"],
+            "args": ["--gradient-edge", "--dataset_export_path=../datasets/nr_pong/new/"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,

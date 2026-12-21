@@ -8,6 +8,14 @@ Same neural network pong exported as ONNX running in browser:
 
 ![web viewer](docs/readme/web-onnx.png)
 
+# !!!VSCode users!!!
+**Note that VSCode does not like too many files in project directories, in which case Python and Markdown extensions get stuck.**
+
+**Therefore I recommend storing the dataset OUTSIDE of the project folder, preferably inside the parent folder.**
+
+**The game.py also exports dataset to parent folder of this repository, so if you have this repo cloned in work/nr_pong, the generated dataset will be stored in work/datasets/***
+
+
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
 
@@ -18,19 +26,23 @@ All research and development was done manually. Please note that major part of t
 
 ## Requirements
 
-- Python 3.14.
+- Python 3.13 
+    - For dataset generation: 3.13.12 recommended so you get pygame with png export
 - Inference tested on Mac, Linux (Ubuntu 26.4), Windows.
 - Training tested on Linux (Ubuntu 26.4) and Mac. For faster training, dedicated GPU is recommended.
 - 6GB for generated datasets.
 - Weights and biases account for accessing training plots. You can use `enable_wandb=False` to disable WandB integration.
 
 
-
 ## Installation
+
+### Linux
+On Linux you need to use conda because it has Pygame build with PNG support
+1. Install Conda or Anaconda: https://www.anaconda.com/docs/getting-started/installation
+
+### Mac
 `python -m venv .venv`
-
 `source .venv/bin/activate`
-
 `pip install -r requirements.txt`
 
 ## What is this?
@@ -167,6 +179,7 @@ Providing two versions of datasets generated with different versions of this cod
     - custom reporting, checkpoint and test callbacks
     - support for training resume from older checkpoints
     - simple custom logger
+- `train_utils.py` - thin wrapper around SSIM_loss_fn used in pix training
 - `ds_scatter.py` - helper tool which shows scatter plot of all positions sampled in the phys dataset
 - `ds_viewer.py` - helper tool which allows user to browse physics dataset samples
 - `math2d.py` - collision detection that is used in the `game` subproject, which is used for generating training dataset. Also used in viewer.py when user sets deterministic simulation mode instead of neural network sim.
