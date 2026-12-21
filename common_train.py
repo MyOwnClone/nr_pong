@@ -68,6 +68,7 @@ class BaseHyperparams:
     dataset_path            : str                       = ""
 
     # wandb
+    # FIXME: these should be technically decoupled as they are more related to the traning harness and are not technically hyperparams
     enable_wandb            : bool                      = False
     enable_wandb_fix        : bool                      = False
     project_name            : str                       = ""
@@ -86,6 +87,8 @@ class BaseHyperparams:
     seed                    : int                       = 42
     randomize_seed          : bool                      = False
     verbose                 : bool                      = False
+    
+    # FIXME: these should be technically decoupled as they are more related to the traning harness and are not technically hyperparams
     epoch_announce_sound    : str                       = "boink.mp3"
     epoch_lower_loss_sound  : str                       = "success.mp3"
     epoch_greater_loss_sound: str                       = "fail.mp3"
