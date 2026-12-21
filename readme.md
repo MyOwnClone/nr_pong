@@ -2,11 +2,11 @@
 
 How does the emulated pong look in inference desktop app:
 
-![inference mode screenshot](docs/image.png)
+![inference model screenshot](docs/image-1.png)
 
 Same neural network pong exported as ONNX running in browser:
 
-![alt text](docs/image2.png)
+![web viewer](docs/image-2.png)
 
 ## Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
