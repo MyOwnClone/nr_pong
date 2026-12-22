@@ -66,6 +66,7 @@ All research and development was done manually. Please note that major part of t
     - !!!Dataset folder should be placed outside this repository, otherwise VSCode may hang or fail to run commands!!!
     - Make the preparation script executable: `chmod u+x create_dataset_folders.sh`
     - Run the preparation script which creates necessary datasets folders for you, you need to pass your prefered dataset location path to it:
+    - `./create_dataset_folders.sh <your-preferred-dataset-folder>`
         - Example: `./create_dataset_folders.sh ~/datasets/`
         - Script will list the folders that will get created and will wait for confirmation (make sure the target folders do not exist already to prevent overwriting your data)
         - Press "y" to confirm
