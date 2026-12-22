@@ -13,7 +13,7 @@ from viewer_utils import SimulationMode, PaddleMode, Params, center_window, crea
 
 from PIL import ImageTk, Image, ImageDraw
 
-from game.utils import get_random_dir
+from dsgen.utils import get_random_dir
 from pix import pix_data
 from phys import phys_data, phys_models
 from phys.phys_data import FeatureIdx
