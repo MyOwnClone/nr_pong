@@ -101,12 +101,12 @@ All research and development was done manually. Please note that major part of t
     - Make them point to the folders which contains `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders, 
     - `dataset_path` is for `randomized_grad` samples - generated with `--gradient argument`
     - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument  ),
-    - Then run all cells, this will train renderer model.
+    - Then run all cells, this will train renderer model. When prompted, use the `.train-infer-venv` kernel.
     - This took 2d 18h on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
     - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal
 3. Use the `phys/train_physics.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks.
     - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` ), 
-    - Then run all cells, this will train the physics model. 
+    - Then run all cells, this will train the physics model. When prompted, use the `.train-infer-venv` kernel. 
     - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
     - If you get CUDA OOM (out of memory errors), reduce the batch size so sample set fits into your GPU memory.
     - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal
