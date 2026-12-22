@@ -100,7 +100,7 @@ All research and development was done manually. Please note that major part of t
     - Adjust `dataset_path` and `edge_dataset_path` hyperparams paths first 
     - Make them point to the folders which contains `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders, 
     - `dataset_path` is for `randomized_grad` samples - generated with `--gradient argument`
-    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument  ),
+    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument,
     - Then run all cells, this will train renderer model. When prompted, use the `.train-infer-venv` kernel.
     - This took 2d 18h on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
     - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal
