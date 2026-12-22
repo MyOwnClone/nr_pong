@@ -65,11 +65,12 @@ The other pattern which ConvTransposed2D introduced is shown below. Instead of d
 
 ![alt text](docs/paper/convtransposed-2d-artifact-2.png)
 
-## Problems with understampled edge cases
+## Problems with understampled edge cases and noisy artifacts
+
+Another problem that occured in training the rendering model is a problem of sampling all the possible states of the game.
+During normal gameplay, the ball mostly travels around 
 
 ## Length of training
-
-## Noisy artifacts
 
 # Physics
 
