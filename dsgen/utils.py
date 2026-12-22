@@ -1,6 +1,7 @@
 import random
 import os
 import datetime
+from PIL import Image
 import dateutil.relativedelta
 import math
 import pygame
@@ -54,11 +55,10 @@ def get_next_filename(filename : str, directory : str, extension_w_dot : str)->s
 
     return os.path.join(directory, real_filename)
     
-def save_screenshot(surface : pygame.Surface, filename : str, directory : str, extension_w_dot: str)->str:
+def save_screenshot(surface : pygame.Surface, filename : str, directory : str, extension_w_dot: str, alternative_png_support:bool=False)->str:
     # ~ for home folder is not resolved properly, fixing it here
     filename = os.path.expanduser(filename) 
     directory = os.path.expanduser(directory)
-
     
     if not os.path.exists(directory):
         os.mkdir(directory)    
@@ -66,8 +66,15 @@ def save_screenshot(surface : pygame.Surface, filename : str, directory : str, e
     filename = get_next_filename(filename, directory, extension_w_dot)
 
     # if you get errors here, but device has a lot of free space, it will be probably a INODE problem, you are out of free inodes...
-    # use `df -hi`` and check the IFree value for /dev/nvme*, if it is 0, you need to move some files out of that partition
-    pygame.image.save_extended(surface, filename)
+    # use `df -hi`` and check the IFree value for /dev/nvme*, if it is 0, you need to move some files out of that partition    
+    if alternative_png_support:
+        # this can be used when user has pygame without built in PNG support: `NotImplementedError: saving images of extended format is not available`
+        # because it is doing more operations it is presumably slower, avoid if not really needed
+        img = Image.frombytes("RGB",(surface.get_width(),surface.get_height()), pygame.image.tobytes(surface, "RGB",False))
+        img.save(filename)
+    else:
+        pygame.image.save_extended(surface, filename)
+
     return filename
 
 def create_dir_if_non_existent(path_and_filename : str)->None:
@@ -84,8 +91,8 @@ def save_as_csv(filename : str, append : bool, values : list)->None:
         f.write(','.join([str(value) for value in values]))
         f.write("\n")
 
-def save_pix_sample(folder : str, state, surface : pygame.Surface)->tuple[str, str]:    
-    screenshot_filename = save_screenshot(surface, "", os.path.join(folder, "screenshots"), ".png")
+def save_pix_sample(folder : str, state, surface : pygame.Surface, alternative_png_support:bool=False)->tuple[str, str]:    
+    screenshot_filename = save_screenshot(surface, "", os.path.join(folder, "screenshots"), ".png", alternative_png_support=alternative_png_support)
     values = state.get_pix_field_values()
     values[-1] = os.path.basename(screenshot_filename)
     csv_filename = os.path.join(folder, "samples.csv")

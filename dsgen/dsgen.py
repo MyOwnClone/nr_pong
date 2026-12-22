@@ -112,6 +112,9 @@ def parse_args() -> Namespace:
     parser.add_argument("--black-white-edge",
                         help="generate pix samples black and white, randomize near edge", action="store_true")
 
+    parser.add_argument("--alternative-png-support",
+                        help="Use if you get `NotImplementedError: saving images of extended format is not available` error.", action="store_true")
+
     parser.add_argument("--dataset_export_path", help="Set path where dataset should be created. Note that VSCode may crash when opening folders with too many files and therefore it's better to keep the dataset off the project folder.")
 
     args = parser.parse_args()
@@ -151,6 +154,8 @@ def main()->None:
     display_surface = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     display_surface.fill(Color.black.value)
     pygame.display.set_caption(GameSettings.window_title)
+
+    print(f"Using alternative png support: {args.alternative_png_support:}")
 
     if args.test:
         print(f"Initialisation successfull. Test passed.")
@@ -277,7 +282,7 @@ def main()->None:
         pix_screenshot_filename = ""
         phys_csv_filename = ""
         if GameSettings.sample_state_and_pix:
-            pix_csv_filename, pix_screenshot_filename = utils.save_pix_sample(pix_dataset_path, game_state, display_surface)
+            pix_csv_filename, pix_screenshot_filename = utils.save_pix_sample(pix_dataset_path, game_state, display_surface, alternative_png_support=args.alternative_png_support)
         if GameSettings.sample_ball:
             phys_csv_filename = utils.save_phys_sample(phys_dataset_path, game_state)            
 

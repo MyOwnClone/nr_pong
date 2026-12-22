@@ -86,6 +86,10 @@ All research and development was done manually. Please note that major part of t
     - Or use VSCode launch item: `DS Gen -> Sample ball physics`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
     - Generate at least 8M samples.
 
+### Troubleshooting
+- If you get the following error: `NotImplementedError: saving images of extended format is not available`:
+    - call the dsgen with one additional argument `--alternative-png-support`. This will be presumably slower than default pass so use only if you must.
+
 
 ## Optional - Training
 0. Preparation
