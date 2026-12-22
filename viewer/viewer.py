@@ -484,6 +484,9 @@ if __name__ == "__main__":
                                          )
     print(f"Models loaded")
 
+    if "--test" in sys.argv:
+        sys.exit(0)
+
     # create window, app and event loop
     root = Tk()
     app = Window(params=app_params, device=inference_device, rendering_model=loaded_rendering_model, physics_model=loaded_physics_model)

@@ -41,92 +41,92 @@
             }
         },
         {
-            "name": "Game",
+            "name": "DS Gen",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
+            "program": "dsgen/dsgen.py",
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },
         {
-            "name": "Game - Sample ball physics",
+            "name": "DS Gen - Sample ball physics",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
-            "args": ["--phys", "--dataset_export_path=../datasets/nr_pong/new/"],
+            "program": "dsgen/dsgen.py",
+            "args": ["--phys", "--dataset_export_path=~/datasets/nr_pong/"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },
         {
-            "name": "Game - Test",
+            "name": "DS Gen - Test",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
+            "program": "dsgen/dsgen.py",
             "args": ["--test"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },
         {
-            "name": "Game - Sample Pix - Gradient",
+            "name": "DS Gen - Sample Pix - Gradient",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
-            "args": ["--gradient", "--dataset_export_path=../datasets/nr_pong/new/"],
+            "program": "dsgen/dsgen.py",
+            "args": ["--gradient", "--dataset_export_path=~/datasets/nr_pong/"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },
         {
-            "name": "Game - Sample Pix - Gradient Near Edges",
+            "name": "DS Gen - Sample Pix - Gradient Near Edges",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
-            "args": ["--gradient-edge", "--dataset_export_path=../datasets/nr_pong/new/"],
+            "program": "dsgen/dsgen.py",
+            "args": ["--gradient-edge", "--dataset_export_path=~/datasets/nr_pong/"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },
         {
-            "name": "Game - Sample Pix - Black And White",
+            "name": "DS Gen - Sample Pix - Black And White",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
+            "program": "dsgen/dsgen.py",
             "args": ["--black-white"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },
         {
-            "name": "Game - Sample Pix - Black And White Near Edges",
+            "name": "DS Gen - Sample Pix - Black And White Near Edges",
             "type": "debugpy",
             "request": "launch",
-            "program": "game/game.py",
+            "program": "dsgen/dsgen.py",
             "args": ["--black-white-edge"],
             "console": "integratedTerminal",
             "presentation": {
                 "hidden": false,
-                "group": "game",
+                "group": "dsgen",
                 "order": 1
             }
         },

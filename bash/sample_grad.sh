@@ -1,1 +1,0 @@
-python game/game.py --gradient

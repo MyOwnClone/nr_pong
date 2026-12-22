@@ -4,13 +4,13 @@ if [[ -z "$1" ]]; then
   exit 1
 fi
 DATASET_PATH=$1
-echo "Gonna create new dataset folders in '${DATASET_PATH}/phys', '${DATASET_PATH}/pix/randomized_grad', '${DATASET_PATH}/pix/randomized_near_edges_grad'. Agreed? y/n"
+echo "Gonna create new dataset folders in '${DATASET_PATH}/nr_pong/phys', '${DATASET_PATH}/nr_pong/pix/randomized_grad', '${DATASET_PATH}/nr_pong/pix/randomized_near_edges_grad'. Agreed? y/n"
 read USER_RESPONSE
 echo "USER_RESPONSE='$USER_RESPONSE'"
 if [[ $USER_RESPONSE = "y" ]]; then 
-    mkdir -p ${DATASET_PATH}/phys
-    mkdir -p ${DATASET_PATH}/pix/randomized_grad
-    mkdir -p ${DATASET_PATH}/pix/randomized_near_edges_grad
+    mkdir -p ${DATASET_PATH}/nr_pong/phys
+    mkdir -p ${DATASET_PATH}/nr_pong/pix/randomized_grad
+    mkdir -p ${DATASET_PATH}/nr_pong/pix/randomized_near_edges_grad
 
     echo "Folders created. Now you can generate datasets by running:"
     echo "game/game.py --gradient --dataset_export_path=${DATASET_PATH}"

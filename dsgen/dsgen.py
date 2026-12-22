@@ -98,7 +98,7 @@ def parse_args() -> Namespace:
                         help="generate ball physics samples", action="store_true")
 
     parser.add_argument("--test",
-                            help="test", action="store_true")
+                            help="Just does basic initialization and then immediately exists if all is well", action="store_true")
 
     parser.add_argument("--gradient",
                         help="generate pix samples with gradient, randomize", action="store_true")
@@ -151,6 +151,10 @@ def main()->None:
     display_surface = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     display_surface.fill(Color.black.value)
     pygame.display.set_caption(GameSettings.window_title)
+
+    if args.test:
+        print(f"Initialisation successfull. Test passed.")
+        sys.exit(0)
 
     left_paddle_mode = None
     right_paddle_mode = None
