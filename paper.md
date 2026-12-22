@@ -48,9 +48,26 @@ Reset flag indicates whether the game over state happened in given sequence item
 
 In order to get the training data, I have written a Pong game clone by using PyGame. This game can be used for generating both renderer network dataset and physics simulation dataset.
 The game implementation also need to have reliable collision detection algorithm, in order for out dataset and then neural network later to manifest correct collision detection behavior too.
-After iterating on multiple approaches, I used the approach from https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/ which I have adapted in `rect_circle_collision_clamp()` in `math2d.py`
+After iterating on multiple approaches, I used the approach from https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/ which I have adapted in `rect_circle_collision_clamp()` in `math2d.py
+
+
+# Dataset, data formats, normalization
+Dataset columns are normalized before training. Position values are divided by `max_position`, which is stored in `metadata.json`.
+In ground truth state, positions are in the range 0-400, they get normalized by dividing by `max_position`, which equals to 400, resulting in values between 0-1.
+Directions can be of values 1 or -1 on each axis. They are normalized by first moving into 0-2 range and then dividing by 2.
+"Boolean" flags are converted into floats. During inference, they are thresholded.
 
 # Renderer
+
+In my earlier neural rendering project, I experimented with various loss functions for the renderer. 
+Loss is supposed to tell the model how much the generated image is different from the expected image.
+Originally U used pixel and channel wise MSE loss, but this wasn't much effective, as it ignored spatial dimensions of the images and also gave the same weight to every pixel, ignoring possible signal e.g. from contrast, etc.
+During the research, I came across Structural Similarity Index Measure - https://lightning.ai/docs/torchmetrics/stable/image/structural_similarity, https://en.wikipedia.org/wiki/Structural_similarity.
+This loss is tailor made for measuring perceived change in structure of digital images and videos, and therefore is much more fitting for image data.
+SSIM loss is employed through the use of `torchmetrics` package.
+
+## Finding the right model
+Solution to the grid artefact problem was to NOT use ConvTranspose2D but instead use Convolutional layer to first upscale the number of internal channel (which would not increase the spatial dimensions yet), but provided learnable transformation and then using Pixel Shuffler layer, which basically trades the channel dimension for spatial dimension. These two layers together effectively provided "spatial" upscaling from feature vector (description of the scene with object positions) to the final pixel image data, without the grid-like artefacts.
 
 ## Previous version of the renderer concept - Unity
 
@@ -80,17 +97,56 @@ I did not investigate this further b/c of the time it takes to retrain the model
 
 ![literal edge case](docs/paper/literal-edge-case.png)
 
-## Length of training & sample efficiency
-
 # Physics
 
-## Finding the right model
-
-## LSTM usage
+MSE loss was employed during physics model training, comparing predicted values of ball dynamics with ground truth values.
+Physics simulation neural network predicts new state based on sequence of previous states.
+Each sequence vector is comprised of `(left_paddle_y, right_paddle_y, ball_x, ball_y, ball_dir_x, ball_dir_y, bounced_01)`. During Dataset instantiation, sequences are also separated to subsequences, using `got_reset_01=True` as separator value. Dataset also contains more columns but they end up being unused.  
+Once new state is predicted, it is added to the sequence of past states reused in prediction for next step state.
+Because our neural network game implementation is supposed to be playable, in the viewer application, `left_paddle_y` and `right_paddle_y` are overriden with values from the UI.
 
 ## Bidir usage, stability
+During the research, I struggled with the behavior where the movement of the ball was very unstable, even though it was supposed to be linear.
+Initially, using Bidirectional LSTM layer helped to circumvent a lot of instability. That solved cca half of the issue, but instability of balls movement with respect to how it was expected to behave was still present.
 
 ## Things tried to improve stability
+I experimented with additional loss - `stability loss term` - which favorized lower standart deviation of generated values w.r.t to their previous values. This was supposed to make them differ less, thus appear more stable. The stability loss term was weighted with normal MSE loss during training. Various weights were evaluated without much effect.
+Clamping of neural network output values was also employed, since we know the expected range of output values, we could clamp the outliers.
+I also experimented with various roundings and thresholding modes for certain features and also tried adding more columns when generating dataset, providing more data and metadata to the model.
+I also tried chaning the length of the sequence that the model processes. Too short sequence (e.g. just past 2 states) does not contain enough information e.g. when ball just bounced off the edge - we would have just one position during the bounce and one after the bounce, but nothing before the bounce. Using longer sequence helped with stability and I ended up using value of 10. Large values brought just diminishing returns, they also prolonged the training.
+In the end, scaling up the dataset to have more samples proved to be most effective.
+
+Initially there were also problems with collision detection.
+One of the major improvements regarding that was brought by changing the dataset generation process to do sample various game states in a more balanced manner, for example if left player losses 10x more than right player or if left paddle collides with ball much less often than right paddle, this imbalance needs to be remediated.
+
+## Physics behavior artifacts
+Most of the misbehaviors are largely solved, although some of them still appear from time to time. The failure modes and artefacts are listed below:
+- After reset, the ball does not move straight but sometimes spirals or move in non linear manner even though there is nothing to bounce off. You can see it on the following screenshot, where the ball trajectory is shown in red. The begining of the red line is curved, but it should be straight.
+
+![after reset spiral](docs/paper/after-reset-spiral.png)
+
+- Collisions are sometimes misdetected and ball passed through the paddle. This was largely solved and does not happen anymore.
+
+- After bouncing off the paddle, the ball can end up spiraling before going to proper linear movement again.
+
+- Ball movement tied to the paddle movement speed changes. E.g. when paddle would move faster (user moving it faster than it was moved in DS generation). This would cause the ball movement to manifest weird arcs instead of linear movement. This is solved by changing the DS generation code to use various paddle movement speeds.
+
+- Ball movement tied to paddle movement. E.g. when paddles were not moving at all, the ball would not move either. This was caused by undersampling of the case of static paddle, so the model did not see much examples of paddle not moving but ball still moving. Solved by changing DS generation mode to present this usecase more often.
+
+## RNN vs GRU vs LSTM
+Since the ball movement problem is basically time series prediction problem, I experimented with variours Recurrent Neural Networks which can be used to solve this kind of problem.
+Baseline RNN worked only to a degree, I also experimented with GRU and ultimately ended up with using LSTM layers.
+I also experimented with various modifications of LSTM, e.g. attaching small attention like layer (dynamically computed weights) on top of the LSTM.
+As noted above, LSTM with Bidirectional modality prooved to bring the best results in the end.
+
+# Length of training & sample efficiency
+One of the major issues of this project and whole approach is very low sample efficiency, resulting in need of very large number of samples and requiring long training.
+Using larger batch sizes did not solve the time issue either.
+The amount of samples in the dataset, resulting neural network parameter count and also time required for training is orders of magnitude larger than I would have estimated.
+For the physics model to be trained, it took 1d 3h on RTX5090, using 130 epochs, reaching test_loss 0.000568, by using batch size 8192, using 8M samples. 
+For the rendering model, it took ook 2d 18h to train on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, DS size of 2m samples (feature vectors x screenshots) for normal case and 500k samples for edge case. Larger batch size lead to higher loss and did not improve training time substantially. 
+All of these compute and memory requirements and dataset size seems much larger than expected to me. Leaving optimisation for future research.
+
 
 # WandB hyperparameter sweep
 
