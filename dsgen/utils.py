@@ -75,7 +75,7 @@ def create_dir_if_non_existent(path_and_filename : str)->None:
     path_wo_filename = os.path.expanduser(path_wo_filename) # ~ for home folder is not resolved properly, fixing it here
     if len(path_wo_filename) > 0 and not os.path.exists(path_wo_filename):
         #os.makedirs(name=path_wo_filename, exist_ok=True)
-        raise RuntimeError(f"Folder '{path_wo_filename}' does not exist! Please create it by using `./create_dataset_folder.sh`! Dataset folders need to be outside of VSCode project folder (VSCode can crash if too many files are there). Automatic folder creation is disabled to prevent overwriting user data. Please create datasets/nr_pong/new/phys and datasets/nr_pong/new/pix folders in directory outside this repository. ")
+        raise RuntimeError(f"Folder '{path_wo_filename}' does not exist! Please create it by using `./create_dataset_folder.sh`! Dataset folders need to be outside of VSCode project folder (VSCode can crash if too many files are there). Automatic folder creation is disabled to prevent overwriting user data. Please create datasets/nr_pongphys and datasets/nr_pong/pix folders in directory outside this repository. ")
 
 def save_as_csv(filename : str, append : bool, values : list)->None:
     create_dir_if_non_existent(filename)
