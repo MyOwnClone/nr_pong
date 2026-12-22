@@ -88,7 +88,7 @@ All research and development was done manually. Please note that major part of t
 
 ### Troubleshooting
 - If you get the following error: `NotImplementedError: saving images of extended format is not available`:
-    - call the dsgen with one additional argument `--alternative-png-support`. This will be presumably slower than default pass so use only if you must.
+    - call the `dsgen` with one additional argument `--alternative-png-support`. This will be presumably slower than default pass so use only if you must.
 
 
 ## Optional - Training
