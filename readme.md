@@ -269,3 +269,6 @@ Providing two versions of datasets generated with different versions of this cod
 
 # Data used:
 - training epoch completion notification sounds are from: https://samplefocus.com/
+
+# Thanks to:
+- @dorotabro for helping out with testing
