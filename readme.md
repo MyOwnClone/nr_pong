@@ -28,6 +28,7 @@ All research and development was done manually. Please note that major part of t
 
 ## Requirements
 
+- Git
 - Python 3.13 
     - For dataset generation: 3.13.12 recommended so you get pygame with png export
 - Inference tested on Mac, Linux (Ubuntu 26.4), Windows.
@@ -37,6 +38,10 @@ All research and development was done manually. Please note that major part of t
 
 
 ## Installation
+
+### Clone the repo
+
+`git clone --branch release-v1 --single-branch https://github.com/MyOwnClone/nr_pong`
 
 ### Dependencies for dataset generation - use `create_ds_generation_venv.sh`
 1. Set permissions for shell script `chmod u+x create_ds_generation_venv.sh`

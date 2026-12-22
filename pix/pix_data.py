@@ -45,7 +45,7 @@ def prepare_input_vector(state_dict:InputSample, n_input_vector_items:int, n_inp
 
 
 def get_samples(root_dir:str, fraction:float=1.0,  max_pos_value:int=400)->tuple[list[dict], list[str]]:
-    base_path = os.path.join(os.path.abspath(''), root_dir)
+    base_path = root_dir
     samples = load_samples_from_csv(root_dir)
 
     # shuffle samples
@@ -67,7 +67,9 @@ def get_samples(root_dir:str, fraction:float=1.0,  max_pos_value:int=400)->tuple
         row['max_position'] = max_pos_value
         sample = InputSample(**row.to_dict())
         state_dicts.append(sample)
-        screenshot_filenames.append(os.path.join(base_path, 'screenshots', sample.screenshot_filename))
+        screenshot_path = os.path.join(base_path, 'screenshots', sample.screenshot_filename)
+        screenshot_path = os.path.expanduser(screenshot_path)
+        screenshot_filenames.append(screenshot_path)
 
     _ = samples.apply(row_processor, axis=1) # https://discovery.cs.illinois.edu/guides/DataFrame-Fundamentals/run-a-function-on-rows-dataframe/
 

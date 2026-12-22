@@ -55,6 +55,11 @@ def get_next_filename(filename : str, directory : str, extension_w_dot : str)->s
     return os.path.join(directory, real_filename)
     
 def save_screenshot(surface : pygame.Surface, filename : str, directory : str, extension_w_dot: str)->str:
+    # ~ for home folder is not resolved properly, fixing it here
+    filename = os.path.expanduser(filename) 
+    directory = os.path.expanduser(directory)
+
+    
     if not os.path.exists(directory):
         os.mkdir(directory)    
 
@@ -67,12 +72,14 @@ def save_screenshot(surface : pygame.Surface, filename : str, directory : str, e
 
 def create_dir_if_non_existent(path_and_filename : str)->None:
     path_wo_filename = os.path.dirname(path_and_filename)
+    path_wo_filename = os.path.expanduser(path_wo_filename) # ~ for home folder is not resolved properly, fixing it here
     if len(path_wo_filename) > 0 and not os.path.exists(path_wo_filename):
         #os.makedirs(name=path_wo_filename, exist_ok=True)
         raise RuntimeError(f"Folder '{path_wo_filename}' does not exist! Please create it by using `./create_dataset_folder.sh`! Dataset folders need to be outside of VSCode project folder (VSCode can crash if too many files are there). Automatic folder creation is disabled to prevent overwriting user data. Please create datasets/nr_pong/new/phys and datasets/nr_pong/new/pix folders in directory outside this repository. ")
 
 def save_as_csv(filename : str, append : bool, values : list)->None:
     create_dir_if_non_existent(filename)
+    filename = os.path.expanduser(filename) # ~ for home folder is not resolved properly, fixing it here
     with open(filename, "a" if append else "w") as f:
         f.write(','.join([str(value) for value in values]))
         f.write("\n")

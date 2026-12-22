@@ -248,8 +248,10 @@ def train(hyperparams: Hyperparams):
                                             )
     log(f"Saved model reloaded: {loaded_model}")
 
+
     # save model to wandb
-    wandb.log_model(saved_path, hyperparams.project_name, aliases=[f"epoch_{state.epoch+1}"])
+    if hyperparams.enable_wandb:
+        wandb.log_model(saved_path, hyperparams.project_name, aliases=[f"epoch_{state.epoch+1}"])
 
     # save and load checkpoint
     saved_checkpoint_name = common_train.save_checkpoint(state, name="pix_checkpoint", folder="checkpoints")
