@@ -68,9 +68,19 @@ The other pattern which ConvTransposed2D introduced is shown below. Instead of d
 ## Problems with understampled edge cases and noisy artifacts
 
 Another problem that occured in training the rendering model is a problem of sampling all the possible states of the game.
-During normal gameplay, the ball mostly travels around 
+During normal gameplay, the ball mostly travels around the center of the screen and less often near the edges. This case of ball being near the edges ends up undersample in the training DS.
+Product of this is shown on the screenshot below. Note the out of place pixels and note that ball is near the edge of the screen.
+To counteract this, during the dataset generation, there is a special mode used to generate samples where the ball is placed on those normally undersampled positions.
+This counters the noise problem to a large degree, but not completely, as these artifacts often appear even in the "finished" neural networks.
+I also suspect that aspect of randomness comes into play here.
+Earlier version of generated dataset exhibits less of these noisy artifacts in trained models. Dataset generated few days before publishing this repository manifested slightly more noise.
+This could either be caused in behavioral change in code that was introduced later and affected the generated dataset or this could be accounted to the randomness in the dataset generation process.
+Further investigation can reveal the true culprit, because randomness aspect can be of course mitigated by starting the generation with constant random seed. 
+I did not investigate this further b/c of the time it takes to retrain the models and due to self imposed deadline to finish this project before christmas :-)
 
-## Length of training
+![literal edge case](docs/paper/literal-edge-case.png)
+
+## Length of training & sample efficiency
 
 # Physics
 
