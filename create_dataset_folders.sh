@@ -1,0 +1,21 @@
+
+if [[ -z "$1" ]]; then
+  echo "Path is empty, you need to provide path to where the dataset should be created!"
+  exit 1
+fi
+DATASET_PATH=$1
+echo "Gonna create new dataset folders in '${DATASET_PATH}/phys', '${DATASET_PATH}/pix/randomized_grad', '${DATASET_PATH}/pix/randomized_near_edges_grad'. Agreed? y/n"
+read USER_RESPONSE
+echo "USER_RESPONSE='$USER_RESPONSE'"
+if [[ $USER_RESPONSE = "y" ]]; then 
+    mkdir -p ${DATASET_PATH}/phys
+    mkdir -p ${DATASET_PATH}/pix/randomized_grad
+    mkdir -p ${DATASET_PATH}/pix/randomized_near_edges_grad
+
+    echo "Folders created. Now you can generate datasets by running:"
+    echo "game/game.py --gradient --dataset_export_path=${DATASET_PATH}"
+    echo "game/game.py --gradient-edge --dataset_export_path=${DATASET_PATH}"
+    echo "game/game.py --phys --dataset_export_path=${DATASET_PATH}'"
+else
+    echo "Was expecting 'y' as response. Quitting"
+fi
