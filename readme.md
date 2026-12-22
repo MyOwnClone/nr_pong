@@ -244,6 +244,11 @@ Providing two versions of datasets generated with different versions of this cod
 - Rendering wise this approach scales to more complex scenes, I already tested it few years back. I prepared a dataset within Unity with 3D character and trained ad hoc neural renderer that was able to render this scene, including vertical axis rotation of the 3d model and model casting proper shadows.
 
 # References
+
+## Misc:
+- Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
+    - Served as conceptual inspiration and PoC that something similar can be achieved
+
 ## Renderer model:
 - original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
 - torch.nn.ConvTranspose2d vs torch.nn.Upsample https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
