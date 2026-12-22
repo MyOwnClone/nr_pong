@@ -178,8 +178,19 @@ Providing two versions of datasets generated with different versions of this cod
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
 1. Either generate datasets yourself or download it, see links above. 
-2. Use the `pix/train_pix_color_grad.ipynb` notebook, adjust dataset paths first, then run all cells, this will train renderer model. This can take some tens of hours, on RTX5090. TODO add runtime from W&B
-3. Use the `phys/train_physics.ipynb` notebook, adjust the dataset paths first, then run all cells, this will train the physics model. This can too take few tens of hours, on RTX5090. TODO add runtime from W&B
+2. Use the `pix/train_pix_color_grad.ipynb` notebook, 
+    - Adjust `dataset_path` and `edge_dataset_path` hyperparams paths first 
+    - Make them point to the folders which contains `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders, 
+    - `dataset_path` is for `randomized_grad` samples - generated with `--gradient argument`
+    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument  ),
+    - Then run all cells, this will train renderer model.
+    - This took 2d 18h on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal
+3. Use the `phys/train_physics.ipynb` notebook
+    - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` ), 
+    - Then run all cells, this will train the physics model. 
+    - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal
 
 ### Inference
 
