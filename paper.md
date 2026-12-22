@@ -50,14 +50,30 @@ In order to get the training data, I have written a Pong game clone by using PyG
 The game implementation also need to have reliable collision detection algorithm, in order for out dataset and then neural network later to manifest correct collision detection behavior too.
 After iterating on multiple approaches, I used the approach from https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/ which I have adapted in `rect_circle_collision_clamp()` in `math2d.py
 
-
 # Dataset, data formats, normalization
 Dataset columns are normalized before training. Position values are divided by `max_position`, which is stored in `metadata.json`.
 In ground truth state, positions are in the range 0-400, they get normalized by dividing by `max_position`, which equals to 400, resulting in values between 0-1.
 Directions can be of values 1 or -1 on each axis. They are normalized by first moving into 0-2 range and then dividing by 2.
 "Boolean" flags are converted into floats. During inference, they are thresholded.
 
-# Renderer
+## Neural network architectures
+
+| Model |  Parameter count   |  Layers   | Details |
+| --- | --- | --- | --- |
+| Renderer (pix), PixelShuffler_64 | 4 739 427 | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 |
+| Physics (phys), LSTMLinBNBidir | 932 635  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) |
+
+# Rendering model - `pix`
+- Takes ball and paddle positions as input vector and produces 2D matrix of 3 channel pixel values (RGB).
+- Inspired by DCGAN, where model received noise vector and "upscaled" it through inverse convolutions to full image.
+    - This upscaling from 1D input to 2D image through multiple consecutive layers is the central principle used in the rendering model
+- Originally used ConvTransposed2D layer (similar to DCGAN), but while it worked in rough terms, it generated grid overlay pattern - an artifacting - over the resulting image.
+- I later investigated different modes to render the scene without the grid artifacts and through research and trial and error ended up with combination of Convolutional layers and Pixel Shuffler layer.
+    - Conv layer upscales the number of internal channels up, while keeping the spatial dimensions (width and height) the same.
+    - Pixel shuffler layer than basically trades the internal channels for higher spatial dimensions, resulting in upscaling effect described above.
+- There is an important problem of sampling all the various game states and making sure you actually reach all the possible gamestates during dataset generation/sampling. If we just sampled normal gameplay, the states where the ball or paddles were at the edges of the screen would be undersampled. This lead to the appearance of noise every time the ball would go near the bounds or out of bounds of the game board. Therefore, separate dataset generation providing `_near_edges` samples is provided. This mostly solves the noise issues when approaching OOB positions.
+    - The above also shows that the current approach could be a limitation for any more complex games where there is e.g. movement of the screen, objects disappearing and reappearing or when some game states occure only occasionally or are hardly reachable. These would not get enough samples and renderer would show wrong/noise image for those states. Similar limitation applies to physics model.
+- Usage of TanH is counter intuitive, it produces values of range -1 to 1, which do not map directly to usual pixel range of 0-1 (0-255 denormalized). Sigmoid would make more sense here, but when training model using that as final activation, loss did not improve over the TanH activations.
 
 In my earlier neural rendering project, I experimented with various loss functions for the renderer. 
 Loss is supposed to tell the model how much the generated image is different from the expected image.
@@ -97,7 +113,13 @@ I did not investigate this further b/c of the time it takes to retrain the model
 
 ![literal edge case](docs/paper/literal-edge-case.png)
 
-# Physics
+# Physics model - `phys`
+- Simulates ball's movement, bounces and collision detection with paddles.
+- Is similar to multivariate time series prediction problem, where based on sequence of past values (or a vector of values in this case), we predict the next value vector.
+- Sequence consists of N past state vectors. Each vector describes the scene: paddle positions, ball position and direction, whether the game was reset after loss, etc.
+- Physics model predicts new state vector for time N+1. This is used for rendering the scene in the current frame. This new prediction is then appended to the list of past prediction and they are together fed to the simulation neural network for next step.
+- Time series problem calls for Recurrent Neural Network Implementation. While I evaluated both vanilla RNNs and Gated Recurrent Units (GRU), the most promising results were provided by LSTM layers.
+- Stability of the ball movement presented an isssue. Ball would sometimes move in arcs or spirals even though linear movement was expected.. After many trials and errors, Bidir mode for the LSTM provided much needed stabilisation.
 
 MSE loss was employed during physics model training, comparing predicted values of ball dynamics with ground truth values.
 Physics simulation neural network predicts new state based on sequence of previous states.
