@@ -118,8 +118,10 @@ All research and development was done manually. Please note that major part of t
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
-1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` notebooks. Open them in VSCode or other IDE supporting jupyter notebooks. When prompted, use the `.train-infer-venv` kernel. To convert the training checkpoints to models. Checkpoints are created during training and their filenames are logged. Note the model paths after conversion.
-2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
+1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` notebook. Open them in VSCode or other IDE supporting jupyter notebooks. When prompted, use the `.train-infer-venv` kernel to convert the training checkpoints to models. Checkpoints are created during training and their filenames are logged.
+    - Before running, make sure to update `checkpoint_filename` to point to checkpoints that you created during training. 
+    - Note the model paths after conversion.
+2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model paths and filenames.
 3. Run `python3 viewer/viewer.py` or VSCode launch item: "Viewer"
 
 ### Run the game - Inference in desktop UI app
@@ -132,7 +134,7 @@ All research and development was done manually. Please note that major part of t
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
-1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks. When prompted, use the `.train-infer-venv` kernel. to convert your rendering and phys model checkpoints to ONNX models. Copy the ONNX files to the webviewer subfolder.
+1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks. When prompted, use the `.train-infer-venv` kernel. to convert your rendering and phys model checkpoints to ONNX models. Provide path to your trained models converted by using `checkpoint2model`. Copy the ONNX files to the webviewer subfolder.
 2. Use `cd webviewer` to switch to the webviewer folder.
 2. Run `python3 -m http.server` so `index.html`, onnx files and others are served in a way that browser can access them.
 3. Open http://0.0.0.0:8000/index.html in your browser browser.
