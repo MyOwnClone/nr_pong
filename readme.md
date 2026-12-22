@@ -108,6 +108,7 @@ All research and development was done manually. Please note that major part of t
     - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` ), 
     - Then run all cells, this will train the physics model. 
     - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - If you get CUDA OOM (out of memory errors), reduce the batch size so sample set fits into your GPU memory.
     - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal
 
 ## Inference
