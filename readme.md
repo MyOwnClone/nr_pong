@@ -1,5 +1,7 @@
 # NrPong - (manually*) recreating an arcade game as neural network(s)
 
+## Play in browser: https://myownclone.github.io/nr_pong_webviewer/
+
 ***"Manually"** -  means no coding agents or LLMs were involved in researching and making this project. One exception is occasional use of Google AI search and Duck Duck Go's AI summary. All the code is handmade, research, trial and errors were done by me personally.
 
 How does the emulated pong look in inference desktop app using PyTorch and Tkinter:

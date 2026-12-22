@@ -14,6 +14,16 @@ resources:
         <title>NrPong Webviewer</title>        
     </head>
     <body>
+        <h1>NrPong</h1>
+        <i>Pong arcade game implemented as two neural networks:</i><br>
+        Convnet + PixelShuffler for rendering and LSTM for ball "physics" and collision detection.<br>
+        Use paddle mode dropdown menus to control how paddles operate.<br>
+        After each loss, the game state is randomly reset.<br>
+        <b>To play the game, set left paddle to "follow" and right paddle to "player" and then you can control right paddle by "Right paddle Y" slider with your mouse.</b><br>
+        Training repository, including dataset generation code, coming soon!<br>
+        Tools and libraries used: <b>PyTorch</b> for training, <b>PyGame</b> for deterministic Pong game implementation that was used to generate training dataset. <b>Pandas, Pillow, Scipy, Matplotlib, Weights and biases, and more</b> for data transformations and plotting. <b>ORT - ONNX runtime</b> used for webviewer.<br>
+        <b>Research and development by Tomas Vymazal</b>
+        <br>
         <canvas
             class="canvas elevation"
             id="canvas"
@@ -30,13 +40,14 @@ resources:
         </style>
         </canvas>
         <div>   
+            scores: left <label id="left_player_score_label">0</label> right <label id="right_player_score_label">0</label><br>
             left paddle y: <label id="left_paddle_y_label"></label><input type="range" min="50" max="350" value="0" class="slider" id="left_paddle_y_slider" style="writing-mode: vertical-lr;">
             right paddle y: <label id="right_paddle_y_label"></label><input type="range" min="50" max="350" value="0" class="slider" id="right_paddle_y_slider" style="writing-mode: vertical-lr;"><br>
             ball x:<label id="ball_x_label"></label><input type="range" min="10" max="390" value="0" class="slider" id="ball_x_slider">
             ball y:<label id="ball_y_label"></label><input type="range" min="10" max="390" value="0" class="slider" id="ball_y_slider" style="writing-mode: vertical-lr;"><br>
             paused: <input id="paused_checkbox" type="checkbox"/>
-            left paddle mode: <select id="left_paddle_mode"><option value="static">static</option><option value="follow">follow</option></select><br>
-            right paddle mode: <select id="right_paddle_mode"><option value="static">static</option><option value="follow">follow</option><option value="player">player</option></select><br>
+            left paddle mode: <select id="left_paddle_mode"><option value="static">static</option><option value="follow" selected="1">follow</option></select><br>
+            right paddle mode: <select id="right_paddle_mode"><option value="static">static</option><option value="follow" selected="1">follow</option><option value="player">player</option></select><br>
         </div>        
         <script src="3rdparty/ort.min.js"></script> <!-- Onnx Runtime for neural network inference -->
         <script>
@@ -49,9 +60,12 @@ resources:
             const left_paddle_y_label = document.getElementById("left_paddle_y_label");
             const right_paddle_y_slider = document.getElementById("right_paddle_y_slider");
             const right_paddle_y_label = document.getElementById("right_paddle_y_label");
+            const left_player_score_label = document.getElementById("left_player_score_label");
+            const right_player_score_label = document.getElementById("right_player_score_label");            
             const paused_checkbox = document.getElementById("paused_checkbox");
             const left_paddle_mode = document.getElementById("left_paddle_mode");
             const right_paddle_mode = document.getElementById("right_paddle_mode");
+            const scores = [0, 0];
 
             const canvasCtx = canvas.getContext("2d");
             const rendererModelName = "models/nr_pong_renderer.onnx";
@@ -187,8 +201,6 @@ resources:
             async function processPaddles(gameState)
             {
                 // handle left paddle
-                /*if (left_paddle_mode.value == "static")
-                    return;*/
                 if (left_paddle_mode.value == "follow")
                 {
                     if (gameState.left_paddle_y < gameState.ball_y)
@@ -199,8 +211,6 @@ resources:
                 }
 
                 // handle right paddle
-                /*if (right_paddle_mode.value == "static")
-                    return;*/
                 if (right_paddle_mode.value == "follow")
                 {
                     if (gameState.right_paddle_y < gameState.ball_y)
@@ -254,6 +264,8 @@ resources:
                 right_paddle_y_slider.value     = gameState.right_paddle_y;
                 right_paddle_y_label.innerText   = Math.round(gameState.right_paddle_y);
                 right_paddle_y_label.innerText   = Math.round(gameState.right_paddle_y);
+                left_player_score_label.innerText = scores[0];
+                right_player_score_label.innerText = scores[1];
 
                 // rebuild the running sequence so it now includes model output as last row and first row is removed
              
@@ -276,9 +288,18 @@ resources:
 
                 runningSequence = newRunningSequence;
 
-                if ((gameState.ball_x < ball_diameter/2) || (gameState.ball_x > maxPosition-ball_diameter/2))
+                // right player scores
+                if (gameState.ball_x < ball_diameter/2)
                 {
                     await reset();
+                    scores[1] += 1;
+                }
+
+                // left player scores
+                if (gameState.ball_x > maxPosition-ball_diameter/2)
+                {
+                    await reset();  
+                    scores[0] += 1;
                 }
             }
 
