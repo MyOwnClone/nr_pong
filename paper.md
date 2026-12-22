@@ -56,6 +56,15 @@ After iterating on multiple approaches, I used the approach from https://www.gee
 
 ## Problems with ConvTranposed2D
 
+Initial implementation based on the ConvTranspose2D upscaling approach generated "gridlike" artefacts where parts of the image seemed to be overlaid by the grid, occluding the expected content.
+This can be seen on the screenshow below where the ball is occluded by line. This line is part of regular grid which was occluding other dynamic parts of image too.
+
+![alt text](docs/paper/convtransposed-2d-artifact-1.png)
+
+The other pattern which ConvTransposed2D introduced is shown below. Instead of dynamic parts of the image (paddles and balls) being at expected pisitions, parts of them were rendered alongside the grid like pattern.
+
+![alt text](docs/paper/convtransposed-2d-artifact-2.png)
+
 ## Problems with understampled edge cases
 
 ## Length of training
