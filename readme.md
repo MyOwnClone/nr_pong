@@ -259,7 +259,7 @@ Providing two versions of datasets generated with different versions of this cod
 # References
 
 ## Misc:
-- Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
+- World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
     - Served as conceptual inspiration and PoC that something similar can be achieved
 
 ## Renderer model:
