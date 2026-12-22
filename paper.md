@@ -164,7 +164,7 @@ All of these compute and memory requirements and dataset size seems much larger 
 
 ## To different arcade games
 
-## More compoplex games
+## More complex games
 
 # Future research
 
