@@ -366,7 +366,7 @@ def load_model(path:str, device : torch.device, cls: object, state_dict=None, **
 
 def load_model_from_checkpoint(path:str, device:torch.device, cls:object, **kwargs)->nn.Module:
     loaded_model    = cls(**kwargs).to(device)
-    checkpoint      = torch.load(path, weights_only=False)
+    checkpoint      = torch.load(path, weights_only=False, map_location=device)
     loaded_model.load_state_dict(checkpoint["model_state_dict"])
     loaded_model.eval()
     return loaded_model
