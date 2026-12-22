@@ -3,5 +3,5 @@
   <component name="Black">
     <option name="sdkName" value="pygame" />
   </component>
-  <component name="ProjectRootManager" version="2" project-jdk-name="C:\work\monolith\code\nr_pong\.venv" project-jdk-type="Python SDK" />
+  <component name="ProjectRootManager" version="2" project-jdk-name="~/work/nr_pong/.train-infer-venv" project-jdk-type="Python SDK" />
 </project>
