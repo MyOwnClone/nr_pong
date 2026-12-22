@@ -6,11 +6,11 @@
 
 How does the emulated pong look in inference desktop app using PyTorch and Tkinter:
 
-![inference model screenshot](docs/readme/tkinter-pytorch.png)
+![inference model screenshot](docs/readme/tkinter-pytorch.png) ![inference model gif](docs/readme/desktop-inference.gif)
 
 Same neural network pong exported as ONNX running in browser:
 
-![web viewer](docs/readme/web-onnx.png)
+![web viewer](docs/readme/web-onnx.png) ![web onnx inference gif](docs/readme/onnx-inference.gif)
 
 # !!!VSCode users!!!
 **Note that VSCode does not like too many files in project directories, in which case Python, Markdown and other extensions get stuck and e.g. Python debugger won't start.**
