@@ -28,7 +28,17 @@ https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
 The idea of using noise vector as input and then upscaling it to larger 2d spatial dimensions originates from here.
 This is what I used initially for the renderer, however, one aspect of the approach was unsatisfactory: ConvTransposed2D led to grid-like artifacts, so after trial and error and web research, I resorted to use Conv layers and PixelShuffler layer. See later sections TODO.
 
-## LSTMs
+## RNNs, GRUs and LSTMs
+Recurrent Neural Networks work with internal state, where on subsequent inference steps, previous internal state is passed as one of the network inputs. This allows RNNs to model problems where a notion of chaning internal state - a memory - is useful. When RNN is applied on a input sequence, each item in the sequence is passed through the network while state of the network from previous sequence item is passed as additional input.
+RNNs can be used for regression and classification and also for time series prediction.
+
+GRU - Gated recurrent units improve upon the plain RNNs by having a gating mechanism controlled by learnable parameters, where the gating mechanism controls which of the input sequence data as passed to output, to the memory and how they interact. GRUs were introduced in [paper](https://arxiv.org/abs/1406.1078).
+
+LSTM - Long Short Term Memory - improve upon plain RNNs by introducing more separate gates for controlling how the state and inputs are transformed into the next state, output and internal cell state. They allow the network to capture more of long term temporal relationships. LSTMs also partially solve vanishing gradient problem. LSTMs were introduces in Sepp Hochreiter; Jürgen Schmidhuber (1997). "Long short-term memory". Neural Computation: [Link to paper](https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory)
+
+Various tutorials on https://docs.pytorch.org/tutorials show proper usage of recurrent neural networks, I used them during the research phase to familiarize myself with the Recurrent Neural Network architectures, including plain RNN, GRUs and LSTMs. When applying to the NrPong project, LSTM proved to have best performance (lowest loss).
+
+
 
 # On implementation of game used to generate the dataset
 
