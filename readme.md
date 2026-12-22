@@ -18,15 +18,15 @@ Same neural network pong exported as ONNX running in browser:
 **Therefore I recommend storing the dataset OUTSIDE of the project folder.**
 
 
-## Development workflow
+# Development workflow
 All research and development was done manually. Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
 
-## Visual parity with original
+# Visual parity with original
 - I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
 - Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
 
 
-## Requirements
+# Requirements
 
 - Git
 - Python 3.13 
@@ -37,29 +37,29 @@ All research and development was done manually. Please note that major part of t
 - Weights and biases account for accessing training plots. You can use `enable_wandb=False` to disable WandB integration.
 
 
-## Installation
+# Installation
 
-### Clone the repo
+## Clone the repo
 
 `git clone --branch release-v1 --single-branch https://github.com/MyOwnClone/nr_pong`
 
 `cd nr_pong` switch to the repository folder
 
-### Dependencies for dataset generation - use `create_ds_generation_venv.sh`
+## Dependencies for dataset generation - use `create_ds_generation_venv.sh`
 1. Set permissions for shell script `chmod u+x create_ds_generation_venv.sh`
 2. Run the script `./create_ds_generation_venv.sh`
 3. You should see "DS Gen dependency instalation succeded, test passed". Otherwise check the error messages.
 
-### Dependencies for training and inference - use `create_train_infer_venv.sh`
+## Dependencies for training and inference - use `create_train_infer_venv.sh`
 1. Set permissions for shell script `chmod u+x create_train_infer_venv.sh`
 2. Run the script `./create_train_infer_venv.sh`
     - If you get error message saying: `If this fails your Python may not be configured for Tk`, see https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk and use recommended solution for your Linux distribution. TLDR is: use `sudo apt-get install python-tk python3-tk tk-dev` for Debian based distros and `sudo pacman -S tk` for Arch based ones.
 3. You should see "Train and infer dependency instalation succeded, test passed". Otherwise check the error messages.
 
 
-## How to run and replicate
+# How to run and replicate
 
-### Optional - Generate both phys and pix datasets yourself
+## Optional - Generate both phys and pix datasets yourself
 
 0. Preparation
     - Make sure to follow [Dependencies for dataset generation](#Dependencies-for-dataset-generation)
@@ -87,7 +87,7 @@ All research and development was done manually. Please note that major part of t
     - Generate at least 8M samples.
 
 
-### Optional - Training
+## Optional - Training
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
@@ -106,10 +106,10 @@ All research and development was done manually. Please note that major part of t
     - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
     - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal
 
-### Inference
+## Inference
 
 
-#### Run the game - if you trained your models
+### Run the game - if you trained your models
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
@@ -117,13 +117,13 @@ All research and development was done manually. Please note that major part of t
 2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
 3. Run `python3 viewer/viewer.py` or VSCode launch item: "Viewer"
 
-#### Run the game - Inference in desktop UI app
+### Run the game - Inference in desktop UI app
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
 1. Run `python3 viewer/viewer.py` or VSCode launch item: "Viewer"
 
-#### Run the game - Inference in browser
+### Run the game - Inference in browser
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
@@ -132,15 +132,15 @@ All research and development was done manually. Please note that major part of t
 2. Run `python3 -m http.server` so `index.html`, onnx files and others are served in a way that browser can access them.
 3. Open http://0.0.0.0:8000/index.html in your browser browser.
 
-## What is this?
+# What is this?
 This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
 It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
 Users can observe the "template" PyGame's code, can generate training dataset using that template game, can train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game.
 
-## Game vs Neural network
+# Game vs Neural network
 The actual comparison of the Python game vs the neural network implementation are heavily unfavorable towards neural net implementation: Python code is around 40kB, neural networks implementing similar functionality have around 20MBs. That is multiple OOM larger on just a storage metrics, but the neural network implementation also needs more compute and memory.
 
-## What is done by neural networks and what is done by deterministic code
+# What is done by neural networks and what is done by deterministic code
 - Performed by neural networks
     - Game board rendering
     - Ball movement, collision detection with paddles and bouces off the horizontal edges
@@ -151,7 +151,7 @@ The actual comparison of the Python game vs the neural network implementation ar
     - GUI around the game board
     - Neural network inference itself of course :-)
 
-## Why do this at all?
+# Why do this at all?
 It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
 This project therefore exists as:
 1. Technical curiosity a tech demo
@@ -160,17 +160,17 @@ This project therefore exists as:
 4. Research into time series modelling to simulate game physics using recurrent neural networks. 
 5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
 
-## Libraries used
+# Libraries used
 - For dataset generation: `PyGame`
 - For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`), `torchmetrics` (for SSIM loss used in renderer training)
 - For inference: `Tkinter`
 - For browser inference: `ONNX Runtime - ORT`
 
-## FAQ
+# FAQ
 - Q: Could the renderer resolution be better?
 - A: Yes, it would just require larger neural network (more layers, more parameters), which would take longer time to train.
 
-## Datasets
+# Datasets
 
 | Type | Recommended number of samples  | Notes | How to generate |
 | --- | --- | --- | --- |
@@ -178,11 +178,11 @@ This project therefore exists as:
 | Renderer (pix) - grad near edges | 500k | Grad near edges - color with gradient as a background, colored paddles and ball, samples where paddles and ball are near screen edges, which are normally undersampled | DS Gen->Sample Pix - Gradient near edges or `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`|
 | Ball physics + collision detection + bounces | 8M | | DS Gen ->Sample ball physics or `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>` |
 
-### Dataset downloads
+## Dataset downloads
 Both datasets can be generated by users (see [How to run and replicate](#How-to-run-and-replicate)) or downloaded below.
 !!!Place the datasets outside this repository otherwise VSCode may hang!!!
 
-### Pix
+## Pix
 Providing two versions of datasets generated with different versions of this codebase. Older dataset produces slightly less noise producing renderer models when ball approaches image boundaries. This can be either due to bug later introduces to this codebase or just due to the randomness involved in dataset generation.
 - older - RECOMMENDED: less edge case noise produced by resulting model - use `dataset_fractions=[1, 0.5]`
     - https://www.icloud.com/iclouddrive/0454rKa5FWCdpLcOiLGRf7fGg#nr-pong-pix-dataset-21-7-2026.tar
@@ -191,10 +191,10 @@ Providing two versions of datasets generated with different versions of this cod
     - https://www.icloud.com/iclouddrive/034G_PLdlk7UhFSfiwbgC84Ww#nr-pong-pix-dataset-21-12-2026.tar
     - 2M normal image samples, 500k edge case image samples
 
-### Phys
+## Phys
 - Download: https://www.icloud.com/iclouddrive/0f1gXIOaHmyoxJtG3BIj4j57Q#nr-pong-phys-dataset-21.12.2026
 
-## Project structure
+# Project structure
 - `dataset` - `pix` - rendering dataset, `phys` - ball physics dataset
 - `experiments` - various short experiment jupyter notebooks
 - `dsgen` - subproject which is used to generate training datasets both for rendering and physics. It is essentially an implementation of Pong game in PyGame, which serves as precursor for neural network pong. Neural network pong is trained based on data sampled from this game.
@@ -218,7 +218,7 @@ Providing two versions of datasets generated with different versions of this cod
 - `metadata.json` - instead of repeating constant column/values (e.g. maximal position value used for de/normalisation) in each row of the dataset, these can be extracted to the `metadata.json` file and later injected to the Dataset classes.
 - `.mp3 files` - used as notification when training epoch completes (similar to Google Collab notifications). There are distinct sounds for loss going lower and higher.
 
-## Known Issues
+# Known Issues
 - Noisy rendering artefacts depend on particular dataset generated: When doing reproducibility training on newly generated dataset, renderer provided slightly noisier image then when using original dataset (which was generated using earlier version of this codebase). This can be either due to behavioral changes introduced later in the code, or just due to the randomness of generation process.
 - Occasional noise appearing on the game screen, more often when ball approaches edges of the screen. In theory, could be solved by generating more samples of the "near edges" dataset and then training using that.
 - Low sample efficiency - both rendering and physics model require in order of millions of samples to be successfully trained. Same applies to training times, which are around 20hrs on RTX 5090. For a problem of this complexity, sample efficiency should be much higher and training times much lower. Higher batch sizes speed up the training, but not significantly enough.
