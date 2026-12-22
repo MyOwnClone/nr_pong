@@ -67,6 +67,7 @@ Directions can be of values 1 or -1 on each axis. They are normalized by first m
 - Takes ball and paddle positions as input vector and produces 2D matrix of 3 channel pixel values (RGB).
 - Inspired by DCGAN, where model received noise vector and "upscaled" it through inverse convolutions to full image.
     - This upscaling from 1D input to 2D image through multiple consecutive layers is the central principle used in the rendering model
+- One of my friends described this upscaling approach (from scene description vector to pixel data) to a metaphor of basically compressing all the game states and pixel outputs into gigantic LUT, the neural network being the elaborate LUT here. I think this notion helps with understanding the underlying mechanism.
 - Originally used ConvTransposed2D layer (similar to DCGAN), but while it worked in rough terms, it generated grid overlay pattern - an artifacting - over the resulting image.
 - I later investigated different modes to render the scene without the grid artifacts and through research and trial and error ended up with combination of Convolutional layers and Pixel Shuffler layer.
     - Conv layer upscales the number of internal channels up, while keeping the spatial dimensions (width and height) the same.
