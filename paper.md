@@ -169,7 +169,6 @@ For the physics model to be trained, it took 1d 3h on RTX5090, using 130 epochs,
 For the rendering model, it took ook 2d 18h to train on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, DS size of 2m samples (feature vectors x screenshots) for normal case and 500k samples for edge case. Larger batch size lead to higher loss and did not improve training time substantially. 
 All of these compute and memory requirements and dataset size seems much larger than expected to me. Leaving optimisation for future research.
 
-
 # WandB hyperparameter sweep
 
 # Eval code
