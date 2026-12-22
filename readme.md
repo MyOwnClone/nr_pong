@@ -43,6 +43,8 @@ All research and development was done manually. Please note that major part of t
 
 `git clone --branch release-v1 --single-branch https://github.com/MyOwnClone/nr_pong`
 
+`cd nr_pong` switch to the repository folder
+
 ### Dependencies for dataset generation - use `create_ds_generation_venv.sh`
 1. Set permissions for shell script `chmod u+x create_ds_generation_venv.sh`
 2. Run the script `./create_ds_generation_venv.sh`
@@ -52,6 +54,79 @@ All research and development was done manually. Please note that major part of t
 1. Set permissions for shell script `chmod u+x create_train_infer_venv.sh`
 2. Run the script `./create_train_infer_venv.sh`
 3. You should see "Train and infer dependency instalation succeded, test passed". Otherwise check the error messages.
+
+## How to run and replicate
+
+### Optional - Generate both phys and pix datasets yourself
+
+0. Preparation
+    - Make sure to follow [Dependencies for dataset generation](#Dependencies-for-dataset-generation)
+    - !!!Dataset folder should be placed outside this repository, otherwise VSCode may hang or fail to run commands!!!
+    - Make the preparation script executable: `chmod u+x create_dataset_folders.sh`
+    - Run the preparation script which creates necessary datasets folders for you, you need to pass your prefered dataset location path to it:
+        - Example: `./create_dataset_folders.sh ~/datasets/`
+        - Script will list the folders that will get created and will wait for confirmation (make sure the target folders do not exist already to prevent overwriting your data)
+        - Press "y" to confirm
+        - Script will create ds folder and will print commands that you can use for dataset generation (steps 1-3).
+    - If you wanna use VSCode launch items, make sure to select `.ds-gen-venv` as interpreter.
+    - Activate the ds-gen venv: `source .ds-gen-venv/bin/activate`
+1. Generate color images in normal mode:
+    - Bash `python dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>`, for example: `python dsgen/dsgen.py --gradient --dataset_export_path=~/datasets/nr_pong/new/`
+    - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
+    - Wait till the app generates at least 2M samples.
+2. Generate edge case images:
+    - Bash `python dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`, for example: `python dsgen/dsgen.py --gradient-edge --dataset_export_path=~/datasets/nr_pong/new/`
+    - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient Near Edges`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
+    - Wait till the app generates at least 500k samples.
+3. Run ball physics and collision detection samples
+    - Bash `python dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>`, for example: `python dsgen/dsgen.py --phys --dataset_export_path=~/datasets/nr_pong/new/`
+    - Or use VSCode launch item: `DS Gen -> Sample ball physics`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
+    - Generate at least 8M samples.
+
+
+### Optional - Training
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Either generate datasets yourself or download it, see links above. 
+2. Use the `pix/train_pix_color_grad.ipynb` notebook, 
+    - Adjust `dataset_path` and `edge_dataset_path` hyperparams paths first 
+    - Make them point to the folders which contains `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders, 
+    - `dataset_path` is for `randomized_grad` samples - generated with `--gradient argument`
+    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument  ),
+    - Then run all cells, this will train renderer model.
+    - This took 2d 18h on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal
+3. Use the `phys/train_physics.ipynb` notebook
+    - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` ), 
+    - Then run all cells, this will train the physics model. 
+    - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal
+
+### Inference
+
+
+#### Run the game - if you trained your models
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` to convert the training checkpoints to models. Checkpoints are created during training and their filenames are logged. Note the model paths after conversion.
+2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
+3. Run `python viewer.py` or VSCode launch item: "Viewer"
+
+#### Run the game - Inference in desktop UI app
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Run `python viewer.py` or VSCode launch item: "Viewer"
+
+#### Run the game - Inference in browser
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` to convert your rendering and phys model checkpoints to ONNX models. Copy the ONNX files to the webviewer subfolder.
+2. Run `python3 -m http.server` in the webviewer folder.
+3. Open http://0.0.0.0:8000/index.html in your browser browser.
 
 ## What is this?
 This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
@@ -142,80 +217,6 @@ Providing two versions of datasets generated with different versions of this cod
 - Physics model predicts new state vector for time N+1. This is used for rendering the scene in the current frame. This new prediction is then appended to the list of past prediction and they are together fed to the simulation neural network for next step.
 - Time series problem calls for Recurrent Neural Network Implementation. While I evaluated both vanilla RNNs and Gated Recurrent Units (GRU), the most promising results were provided by LSTM layers.
 - Stability of the ball movement presented an isssue. Ball would sometimes move in arcs or spirals even though linear movement was expected.. After many trials and errors, Bidir mode for the LSTM provided much needed stabilisation.
-
-
-## How to run and replicate
-
-### Optional - Generate both phys and pix datasets yourself
-
-0. Preparation
-    - Make sure to follow [Dependencies for dataset generation](#Dependencies-for-dataset-generation)
-    - !!!Dataset folder should be placed outside this repository, otherwise VSCode may hang or fail to run commands!!!
-    - Make the preparation script executable: `chmod u+x create_dataset_folders.sh`
-    - Run the preparation script which creates necessary datasets folders for you, you need to pass your prefered dataset location path to it:
-        - Example: `./create_dataset_folders.sh ~/datasets/`
-        - Script will list the folders that will get created and will wait for confirmation (make sure the target folders do not exist already to prevent overwriting your data)
-        - Press "y" to confirm
-        - Script will create ds folder and will print commands that you can use for dataset generation (steps 1-3).
-    - If you wanna use VSCode launch items, make sure to select `.ds-gen-venv` as interpreter.
-    - Activate the ds-gen venv: `source .ds-gen-venv/bin/activate`
-1. Generate color images in normal mode:
-    - Bash `python dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>`, for example: `python dsgen/dsgen.py --gradient --dataset_export_path=~/datasets/nr_pong/new/`
-    - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
-    - Wait till the app generates at least 2M samples.
-2. Generate edge case images:
-    - Bash `python dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`, for example: `python dsgen/dsgen.py --gradient-edge --dataset_export_path=~/datasets/nr_pong/new/`
-    - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient Near Edges`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
-    - Wait till the app generates at least 500k samples.
-3. Run ball physics and collision detection samples
-    - Bash `python dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>`, for example: `python dsgen/dsgen.py --phys --dataset_export_path=~/datasets/nr_pong/new/`
-    - Or use VSCode launch item: `DS Gen -> Sample ball physics`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
-    - Generate at least 8M samples.
-
-
-### Optional - Training
-0. Preparation
-    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
-    - bash: `source .train-infer-venv/bin/activate`
-1. Either generate datasets yourself or download it, see links above. 
-2. Use the `pix/train_pix_color_grad.ipynb` notebook, 
-    - Adjust `dataset_path` and `edge_dataset_path` hyperparams paths first 
-    - Make them point to the folders which contains `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders, 
-    - `dataset_path` is for `randomized_grad` samples - generated with `--gradient argument`
-    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument  ),
-    - Then run all cells, this will train renderer model.
-    - This took 2d 18h on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
-    - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal
-3. Use the `phys/train_physics.ipynb` notebook
-    - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` ), 
-    - Then run all cells, this will train the physics model. 
-    - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
-    - For reference, see WandB link for the training run: https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal
-
-### Inference
-
-
-#### Run the game - if you trained your models
-0. Preparation
-    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
-    - bash: `source .train-infer-venv/bin/activate`
-1. Run `phys/checkpoint2model.ipynb` and `pix/checkpoint2model.ipynb` to convert the training checkpoints to models. Checkpoints are created during training and their filenames are logged. Note the model paths after conversion.
-2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model filenames.
-3. Run `python viewer.py` or VSCode launch item: "Viewer"
-
-#### Just run the game - Inference in desktop UI app
-0. Preparation
-    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
-    - bash: `source .train-infer-venv/bin/activate`
-1. Run `python viewer.py` or VSCode launch item: "Viewer"
-
-#### Just run the game - Inference in browser
-0. Preparation
-    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
-    - bash: `source .train-infer-venv/bin/activate`
-1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` to convert your rendering and phys model checkpoints to ONNX models. Copy the ONNX files to the webviewer subfolder.
-2. Run `python3 -m http.server` in the webviewer folder.
-3. Open http://0.0.0.0:8000/index.html in your browser browser.
 
 ## Project structure
 - `dataset` - `pix` - rendering dataset, `phys` - ball physics dataset
