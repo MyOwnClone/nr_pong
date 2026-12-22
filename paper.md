@@ -28,6 +28,8 @@ https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
 The idea of using noise vector as input and then upscaling it to larger 2d spatial dimensions originates from here.
 This is what I used initially for the renderer, however, one aspect of the approach was unsatisfactory: ConvTransposed2D led to grid-like artifacts, so after trial and error and web research, I resorted to use Conv layers and PixelShuffler layer. See later sections TODO.
 
+DC GAN achitecture was introduced in the paper: UNSUPERVISED REPRESENTATION LEARNING WITH DEEP CONVOLUTIONAL GENERATIVE ADVERSARIAL NETWORKS https://arxiv.org/pdf/1511.06434
+
 ## RNNs, GRUs and LSTMs
 Recurrent Neural Networks work with internal state, where on subsequent inference steps, previous internal state is passed as one of the network inputs. This allows RNNs to model problems where a notion of chaning internal state - a memory - is useful. When RNN is applied on a input sequence, each item in the sequence is passed through the network while state of the network from previous sequence item is passed as additional input.
 RNNs can be used for regression and classification and also for time series prediction.
@@ -38,9 +40,15 @@ LSTM - Long Short Term Memory - improve upon plain RNNs by introducing more sepa
 
 Various tutorials on https://docs.pytorch.org/tutorials show proper usage of recurrent neural networks, I used them during the research phase to familiarize myself with the Recurrent Neural Network architectures, including plain RNN, GRUs and LSTMs. When applying to the NrPong project, LSTM proved to have best performance (lowest loss).
 
-
+LSTM is used for physics simulation in this project. It handles processing of ball movement, bounces of the horizontal edges and collision detection of ball colliding with paddles.
+A configurable `seplen` option defines the number of past states (describing paddle y positions, ball x and y positions, directions values for x and y axes with possible values of -1 and 1, reset_flag).
+Reset flag indicates whether the game over state happened in given sequence item.
 
 # On implementation of game used to generate the dataset
+
+In order to get the training data, I have written a Pong game clone by using PyGame. This game can be used for generating both renderer network dataset and physics simulation dataset.
+The game implementation also need to have reliable collision detection algorithm, in order for out dataset and then neural network later to manifest correct collision detection behavior too.
+After iterating on multiple approaches, I used the approach from https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/ which I have adapted in `rect_circle_collision_clamp()` in `math2d.py`
 
 # Renderer
 
