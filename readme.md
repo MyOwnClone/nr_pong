@@ -242,10 +242,6 @@ Providing two versions of datasets generated with different versions of this cod
 
 # References
 
-## Misc:
-- World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
-    - Served as conceptual inspiration and PoC that something similar can be achieved
-
 ## Renderer model:
 - original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
 - torch.nn.ConvTranspose2d vs torch.nn.Upsample https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
@@ -259,9 +255,17 @@ Providing two versions of datasets generated with different versions of this cod
 - Configuration https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration
 - Parameter distributions https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys#distribution-options-for-random-and-bayesian-search
 
+## ONNX export, web inference using ORT
+- https://josh.earth/2023/04/15/canvas_scale_smooth
+- https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html
+- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js
+- https://github.com/onnx/onnx/discussions/6935
+
 # Misc:
 - Different weight init methods https://stackoverflow.com/questions/49433936/how-do-i-initialize-weights-in-pytorch
 - RNN weight init methods: https://discuss.pytorch.org/t/how-to-initialize-weights-bias-of-rnn-lstm-gru/2879
+- World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
+    - Served as conceptual inspiration and PoC that something similar can be achieved
 
 # AI usage statement
 - No coding AI/LLM or AI agent was used in making this project.
