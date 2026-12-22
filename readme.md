@@ -1,8 +1,8 @@
-# NrPong - (manually*) recreating an arcade game as neural network(s)
+# NrPong - arcade game (manually*) recreated as two neural networks
 
 ## Play in browser: https://myownclone.github.io/nr_pong_webviewer/
 
-***"Manually"** -  means no coding agents or LLMs were involved in researching and making this project. One exception is occasional use of Google AI search and Duck Duck Go's AI summary. All the code is handmade, research, trial and errors were done by me personally.
+***"Manually"** -  means no coding agents or LLMs were involved in researching and making this project. One exception is occasional use of Google AI search and Duck Duck Go's AI summary. All the code is handmade, research, trial and errors were done by me personally. Note that this is also unrelated to all the recent AI game ports and clones. I made this project by first manually coding Pong game myself, then generating training data from it, then training the neural networks.
 
 How does the emulated pong look in inference desktop app using PyTorch and Tkinter:
 
@@ -130,7 +130,7 @@ Providing two versions of datasets generated with different versions of this cod
 - I later investigated different modes to render the scene without the grid artifacts and through research and trial and error ended up with combination of Convolutional layers and Pixel Shuffler layer.
     - Conv layer upscales the number of internal channels up, while keeping the spatial dimensions (width and height) the same.
     - Pixel shuffler layer than basically trades the internal channels for higher spatial dimensions, resulting in upscaling effect described above.
-- There is an important problem of sampling all the various game states. If we just sampled normal gameplay, the states where the ball or paddles were at the edges of the screen would be undersampled. This lead to the appearance of noise every time the ball would go near the bounds or out of bounds of the game board. Therefore, separate dataset generation providing `_near_edges` samples is provided. This mostly solves the noise issues when approaching OOB positions.
+- There is an important problem of sampling all the various game states and making sure you actually reach all the possible gamestates during dataset generation/sampling. If we just sampled normal gameplay, the states where the ball or paddles were at the edges of the screen would be undersampled. This lead to the appearance of noise every time the ball would go near the bounds or out of bounds of the game board. Therefore, separate dataset generation providing `_near_edges` samples is provided. This mostly solves the noise issues when approaching OOB positions.
     - The above also shows that the current approach could be a limitation for any more complex games where there is e.g. movement of the screen, objects disappearing and reappearing or when some game states occure only occasionally or are hardly reachable. These would not get enough samples and renderer would show wrong/noise image for those states. Similar limitation applies to physics model.
 - Usage of TanH is counter intuitive, it produces values of range -1 to 1, which do not map directly to usual pixel range of 0-1 (0-255 denormalized). Sigmoid would make more sense here. Left for future investigations.
 
@@ -177,8 +177,9 @@ Providing two versions of datasets generated with different versions of this cod
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
-1. Use the `pix/train_pix_color_grad.ipynb` notebook, adjust dataset paths first, then run all cells, this will train renderer model. This can take some tens of hours, on RTX5090. TODO add runtime from W&B
-2. Use the `phys/train_physics.ipynb` notebook, adjust the dataset paths first, then run all cells, this will train the physics model. This can too take few tens of hours, on RTX5090. TODO add runtime from W&B
+1. Either generate datasets yourself or download it, see links above. 
+2. Use the `pix/train_pix_color_grad.ipynb` notebook, adjust dataset paths first, then run all cells, this will train renderer model. This can take some tens of hours, on RTX5090. TODO add runtime from W&B
+3. Use the `phys/train_physics.ipynb` notebook, adjust the dataset paths first, then run all cells, this will train the physics model. This can too take few tens of hours, on RTX5090. TODO add runtime from W&B
 
 ### Inference
 
