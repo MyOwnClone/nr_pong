@@ -74,15 +74,15 @@ All research and development was done manually. Please note that major part of t
     - If you wanna use VSCode launch items, make sure to select `.ds-gen-venv` as interpreter.
     - Activate the ds-gen venv: `source .ds-gen-venv/bin/activate`
 1. Generate color images in normal mode:
-    - Bash `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --gradient --dataset_export_path=~/datasets/nr_pong/new/`
+    - Bash `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --gradient --dataset_export_path=~/datasets/nr_pong/`
     - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
     - Wait till the app generates at least 2M samples.
 2. Generate edge case images:
-    - Bash `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=~/datasets/nr_pong/new/`
+    - Bash `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=~/datasets/nr_pong/`
     - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient Near Edges`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
     - Wait till the app generates at least 500k samples.
 3. Run ball physics and collision detection samples
-    - Bash `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --phys --dataset_export_path=~/datasets/nr_pong/new/`
+    - Bash `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --phys --dataset_export_path=~/datasets/nr_pong/`
     - Or use VSCode launch item: `DS Gen -> Sample ball physics`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
     - Generate at least 8M samples.
 
