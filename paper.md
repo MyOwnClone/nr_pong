@@ -1,3 +1,5 @@
+# `Nr_pong` - an arcade game as neural network
+
 # Idea
 Can a videogame be implemented as neural network? What would it take? Neural nets are turing complete and universal approximation theorem says that it should be possible, but what does it really take?
 
