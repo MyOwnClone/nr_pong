@@ -4,10 +4,10 @@
 ***"Manually"** -  means no coding agents or LLMs were involved in researching and making this project. One exception is occasional use of Google AI search and Duck Duck Go's AI summary. All the code is handmade, research, trial and errors were done by me personally. Note that this is also unrelated to all the recent AI game ports and clones. I made this project by first manually coding Pong game myself, then generating training data from it, then training the neural networks.
 
 ## Read the paper:
-[Paper](paper.md)
+[Paper](https://myownclone.github.io/nr_pong/paper.html)
 
 ## Play in browser:
-https://myownclone.github.io/nr_pong_webviewer/
+[https://myownclone.github.io/nr_pong_webviewer/](https://myownclone.github.io/nr_pong_webviewer/)
 
 ## Images 
 How does the emulated pong look in inference desktop app using PyTorch and Tkinter:
@@ -59,7 +59,7 @@ Please note that major part of the development was done in my internal monorepo 
 ## Dependencies for training and inference - use `create_train_infer_venv.sh`
 1. Set permissions for shell script `chmod u+x create_train_infer_venv.sh`
 2. Run the script `./create_train_infer_venv.sh`
-    - If you get error message saying: `If this fails your Python may not be configured for Tk`, see https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk and use recommended solution for your Linux distribution. TLDR is: use `sudo apt-get install python-tk python3-tk tk-dev` for Debian based distros and `sudo pacman -S tk` for Arch based ones.
+    - If you get error message saying: `If this fails your Python may not be configured for Tk`, see [https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk](https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk) and use recommended solution for your Linux distribution. TLDR is: use `sudo apt-get install python-tk python3-tk tk-dev` for Debian based distros and `sudo pacman -S tk` for Arch based ones.
 3. You should see "Train and infer dependency instalation succeded, test passed". Otherwise check the error messages.
 
 
