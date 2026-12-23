@@ -1,4 +1,5 @@
-# NrPong - arcade game (manually*) recreated as two neural networks
+# NrPong - arcade game as neural network
+## On implementing a pong game as python application, using it to get training dataset, then training two neural networks that replicate visuals and behaviors of the game, manually*
 
 ## Play in browser: https://myownclone.github.io/nr_pong_webviewer/
 
