@@ -31,6 +31,9 @@ The approach goes like this:
 6. Implement a viewer - desktop app which runs both neural networks in inference mode, simulates the state transitions using the physics neural network and routes the current state + possible user inputs to the renderer network.
 7. Iterate many times over to find the right neural network architectures, do a feature engineering: find right features and targets/labels for neural networks, train them, test them in the viewer and repeat until we get satisfactory results.
 
+# Code availability
+[https://github.com/MyOwnClone/nr_pong](https://github.com/MyOwnClone/nr_pong)
+
 # Play it in browser:
 [https://myownclone.github.io/nr_pong_webviewer/](https://myownclone.github.io/nr_pong_webviewer/)
 
