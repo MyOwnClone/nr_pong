@@ -138,82 +138,80 @@ Directions can be of values 1 or -1 on each axis. They are normalized by first m
 - Inspired by DCGAN, where model received noise vector and "upscaled" it through inverse convolutions to full image.
     - This upscaling from 1D input to 2D image through multiple consecutive layers is the central principle used in the rendering model
 - One of my friends described this upscaling approach (from scene description vector to pixel data) to a metaphor of basically compressing all the game states and pixel outputs into gigantic LUT, the neural network being the elaborate LUT here. I think this notion helps with understanding the underlying mechanism.
-- Originally used ConvTransposed2D layer (similar to DCGAN), but while it worked in rough terms, it generated grid overlay pattern - an artifacting - over the resulting image.
-- I later investigated different modes to render the scene without the grid artifacts and through research and trial and error ended up with combination of Convolutional layers and Pixel Shuffler layer.
-    - Conv layer upscales the number of internal channels up, while keeping the spatial dimensions (width and height) the same.
-    - Pixel shuffler layer than basically trades the internal channels for higher spatial dimensions, resulting in upscaling effect described above.
-- There is an important problem of sampling all the various game states and making sure you actually reach all the possible gamestates during dataset generation/sampling. If we just sampled normal gameplay, the states where the ball or paddles were at the edges of the screen would be undersampled. This lead to the appearance of noise every time the ball would go near the bounds or out of bounds of the game board. Therefore, separate dataset generation providing `_near_edges` samples is provided. This mostly solves the noise issues when approaching OOB positions.
-    - The above also shows that the current approach could be a limitation for any more complex games where there is e.g. movement of the screen, objects disappearing and reappearing or when some game states occure only occasionally or are hardly reachable. These would not get enough samples and renderer would show wrong/noise image for those states. Similar limitation applies to physics model.
-- Usage of TanH is counter intuitive, it produces values of range -1 to 1, which do not map directly to usual pixel range of 0-1 (0-255 denormalized). Sigmoid would make more sense here, but when training model using that as final activation, loss did not improve over the TanH activations.
+- Originally used `ConvTransposed2D` layer (similar to `DCGAN`), but while it worked in rough terms, it generated grid overlay pattern - a checkerboard artifacting - over the resulting image.
+- I later investigated different modes to render the scene without the checkerboard artifacts through research and trial and error ended up with combination of `Convolutional` and `PixelShuffler` layers.
+    - `Conv` layer upscales the number of internal channels, while keeping the spatial dimensions (width and height) the same.
+    - `PixelShuffler` layer than basically trades the internal channels for higher spatial dimensions, resulting in upscaling effect described above.
+- There is an important problem of sampling all the various game states and making sure you actually reach all the possible game states during dataset generation/sampling. If we just sampled normal gameplay, the states where the ball or paddles were at the edges of the screen would be undersampled. This led to the appearance of noise every time the ball would go near the bounds or out of bounds of the game board. Therefore, separate dataset generation providing `_near_edges` samples is provided. This mostly solves the noise issues when approaching OOB positions.
+    - The above also shows that the current approach could be a limitation for any more complex games where there is e.g. movement off the screen, objects disappearing and reappearing or when some game states occure only occasionally or are hardly reachable. These would not get enough samples and renderer would show wrong/noise image for those states. Similar limitation applies to physics model.
+- Usage of `TanH` activation is counter intuitive, as it produces values of range -1 to 1, which do not map directly to usual pixel range of 0-1 (0-255 denormalized). `Sigmoid` would intuitievely make more sense here, but when training the model using `Sigmoid` as final activation, loss did not improve over the `TanH` activations.
+- In my earlier neural rendering project - `Pixynapse`, I experimented with various loss functions for the renderer. Loss is supposed to tell the model how much the generated image is different from the expected image. Originally I used pixel and channel wise MSE loss, but this wasn't effective, as it ignored spatial dimensions, neightbouring pixel values and also gave the same weight to every pixel, ignoring possible signal e.g. from contrast, etc. 
+- During the research, I came across `Structural Similarity Index Measure` - [https://lightning.ai/docs/torchmetrics/stable/image/structural_similarity](https://lightning.ai/docs/torchmetrics/stable/image/structural_similarity), [https://en.wikipedia.org/wiki/Structural_similarity](https://en.wikipedia.org/wiki/Structural_similarity). This loss is tailor made for measuring perceived change in structure of digital images and videos, and therefore is much more fitting for image data.
+- `SSIM` loss is employed through the use of `torchmetrics` package.
 
-In my earlier neural rendering project, I experimented with various loss functions for the renderer. 
-Loss is supposed to tell the model how much the generated image is different from the expected image.
-Originally U used pixel and channel wise MSE loss, but this wasn't much effective, as it ignored spatial dimensions of the images and also gave the same weight to every pixel, ignoring possible signal e.g. from contrast, etc.
-During the research, I came across Structural Similarity Index Measure - https://lightning.ai/docs/torchmetrics/stable/image/structural_similarity, https://en.wikipedia.org/wiki/Structural_similarity.
-This loss is tailor made for measuring perceived change in structure of digital images and videos, and therefore is much more fitting for image data.
-SSIM loss is employed through the use of `torchmetrics` package.
+## Problems with `Deconvolution` / `ConvTranposed2D` artifacts
 
-## Finding the right model
-Solution to the grid artefact problem was to NOT use ConvTranspose2D but instead use Convolutional layer to first upscale the number of internal channel (which would not increase the spatial dimensions yet), but provided learnable transformation and then using Pixel Shuffler layer, which basically trades the channel dimension for spatial dimension. These two layers together effectively provided "spatial" upscaling from feature vector (description of the scene with object positions) to the final pixel image data, without the grid-like artefacts.
-
-## Problems with Deconvolution / ConvTranposed2D
-
-Initial implementation based on the ConvTranspose2D upscaling approach generated "gridlike" artefacts where parts of the image seemed to be overlaid by the grid, occluding the expected content.
+As described above, initial implementation based on the `ConvTranspose2D` upscaling approach generated "gridlike" or checkerboard artefacts where parts of the image seemed to be overlaid by the grid, occluding the expected content.
 This can be seen on the screenshow below where the ball is occluded by line. This line is part of regular grid which was occluding other dynamic parts of image too.
 
 ![alt text](docs/paper/convtransposed-2d-artifact-1.png)
 
-The other pattern which ConvTransposed2D introduced is shown below. Instead of dynamic parts of the image (paddles and balls) being at expected pisitions, parts of them were rendered alongside the grid like pattern.
+The other pattern which `ConvTransposed2D` introduced is shown below. Instead of dynamic parts of the image (paddles and balls) being at expected pisitions, parts of them were rendered alongside the grid like pattern.
 
 ![alt text](docs/paper/convtransposed-2d-artifact-2.png)
 
-There is a great article on Deconvolution causing checkerboard artifacts which explains how the artifacts came to be: https://distill.pub/2016/deconv-checkerboard/
+A great article explains Why deconvolution is causing checkerboard artifacts: [https://distill.pub/2016/deconv-checkerboard/](https://distill.pub/2016/deconv-checkerboard/)
 Image from the same article shows the checkerboarding artifact:
 
 ![alt text](docs/paper/deconv-artifacts.png)
 
+As mentioned above, a combination of `Conv` and `PixelShuffler` layers replaced the `ConvTraponse2D` layer and that solved the issue in `nr_pong`.
+
 ## Problems with understampled edge cases and noisy artifacts
 
 Another problem that occured in training the rendering model is a problem of sampling all the possible states of the game.
-During normal gameplay, the ball mostly travels around the center of the screen and less often near the edges. This case of ball being near the edges ends up undersample in the training DS.
-Product of this is shown on the screenshot below. Note the out of place pixels and note that ball is near the edge of the screen.
+
+During normal gameplay, the ball mostly travels around the center of the screen and less often near the edges. This case of ball being near the edges ends up undersampled in the training DS.
+Result of this is shown on the screenshot below. Note the out of place pixels and note that ball is near the edge of the screen.
+
 To counteract this, during the dataset generation, there is a special mode used to generate samples where the ball is placed on those normally undersampled positions.
-This counters the noise problem to a large degree, but not completely, as these artifacts often appear even in the "finished" neural networks.
+
+This counters the noise problem to a large degree, but not completely, as these artifacts often appear even in the "final" neural networks.
+
 I also suspect that aspect of randomness comes into play here.
+
 Earlier version of generated dataset exhibits less of these noisy artifacts in trained models. Dataset generated few days before publishing this repository manifested slightly more noise.
 This could either be caused in behavioral change in code that was introduced later and affected the generated dataset or this could be accounted to the randomness in the dataset generation process.
-Further investigation can reveal the true culprit, because randomness aspect can be of course mitigated by starting the generation with constant random seed. 
+
+Further investigation can reveal the true culprit, because randomness aspect can of course be mitigated by starting the generation with constant random seed. 
+
 I did not investigate this further b/c of the time it takes to retrain the models and due to self imposed deadline to finish this project before christmas :-)
 
 ![literal edge case](docs/paper/literal-edge-case.png)
 
 # Physics model - `phys`
 - Simulates ball's movement, bounces and collision detection with paddles.
-- Is similar to multivariate time series prediction problem, where based on sequence of past values (or a vector of values in this case), we predict the next value vector.
-- Sequence consists of N past state vectors. Each vector describes the scene: paddle positions, ball position and direction, whether the game was reset after loss, etc.
-- Physics model predicts new state vector for time N+1. This is used for rendering the scene in the current frame. This new prediction is then appended to the list of past prediction and they are together fed to the simulation neural network for next step.
-- Time series problem calls for Recurrent Neural Network Implementation. While I evaluated both vanilla RNNs and Gated Recurrent Units (GRU), the most promising results were provided by LSTM layers.
-- Stability of the ball movement presented an isssue. Ball would sometimes move in arcs or spirals even though linear movement was expected.. After many trials and errors, Bidir mode for the LSTM provided much needed stabilisation.
-
-MSE loss was employed during physics model training, comparing predicted values of ball dynamics with ground truth values.
-Physics simulation neural network predicts new state based on sequence of previous states.
-Each sequence vector is comprised of `(left_paddle_y, right_paddle_y, ball_x, ball_y, ball_dir_x, ball_dir_y, bounced_01)`. During Dataset instantiation, sequences are also separated to subsequences, using `got_reset_01=True` as separator value. Dataset also contains more columns but they end up being unused.  
-Once new state is predicted, it is added to the sequence of past states reused in prediction for next step state.
-Because our neural network game implementation is supposed to be playable, in the viewer application, `left_paddle_y` and `right_paddle_y` are overriden with values from the UI.
+- Is similar to multivariate time series prediction problem, where based on sequence of past states (or a vector of values in this case), we predict the next state vector/value.
+- Each sequence vector is comprised of `(left_paddle_y, right_paddle_y, ball_x, ball_y, ball_dir_x, ball_dir_y, bounced_01)`. We use `N` past state vectors, where N is hyperparameter `seplen`. During Dataset instantiation, sequences are also separated to subsequences, using `got_reset_01=True` as separator value. Dataset also contains more columns but they end up being unused.  
+- Physics model predicts next state vector. The state vector is then used for rendering the scene in the current frame, where the state is passed to the renderer `pix` neural network. Once new state is predicted, it is added to the sequence of past states reused in prediction for next step state.
+- Time series problem calls for Recurrent Neural Network Implementation. While I evaluated both vanilla `RNNs` and Gated Recurrent Units (`GRU`), the most promising results were provided by LSTM layers.
+- Stability of the ball movement presented an isssue. Ball would sometimes move in arcs or spirals even though linear movement was expected. After many trials and errors, `Bidirectional` mode for the `LSTM` provided much needed stabilisation.
+- MSE loss was employed during physics model training, comparing predicted values of ball dynamics with ground truth values.
+- Because our neural network game implementation is supposed to be playable, in the viewer application, `left_paddle_y` and `right_paddle_y` are overriden with values from the GUI.
 
 ## Bidir usage, stability
 During the research, I struggled with the behavior where the movement of the ball was very unstable, even though it was supposed to be linear.
-Initially, using Bidirectional LSTM layer helped to circumvent a lot of instability. That solved cca half of the issue, but instability of balls movement with respect to how it was expected to behave was still present.
+Initially, using `Bidirectional` `LSTM` layer helped to circumvent a lot of instability. That solved the issue in part, but instability of balls movement with respect to how it was expected to behave was still present.
 
 ## Things tried to improve stability
-I experimented with additional loss - `stability loss term` - which favorized lower standart deviation of generated values w.r.t to their previous values. This was supposed to make them differ less, thus appear more stable. The stability loss term was weighted with normal MSE loss during training. Various weights were evaluated without much effect.
-Clamping of neural network output values was also employed, since we know the expected range of output values, we could clamp the outliers.
-I also experimented with various roundings and thresholding modes for certain features and also tried adding more columns when generating dataset, providing more data and metadata to the model.
-I also tried chaning the length of the sequence that the model processes. Too short sequence (e.g. just past 2 states) does not contain enough information e.g. when ball just bounced off the edge - we would have just one position during the bounce and one after the bounce, but nothing before the bounce. Using longer sequence helped with stability and I ended up using value of 10. Large values brought just diminishing returns, they also prolonged the training.
-In the end, scaling up the dataset to have more samples proved to be most effective.
+- I experimented with additional loss term - `stability loss term` - which favoured lower standart deviation of generated values w.r.t to their previous values. This was supposed to make them differ less, thus appear more stable. The stability loss term was weighted with normal MSE loss during training. Various weights were evaluated without much effect. In the end, this feature is disabled.
+- Clamping of neural network output values was also employed, since we know the expected range of output values, we could clamp the outliers.
+- I also experimented with various roundings and thresholding modes for certain features and also tried adding more feature columns when generating dataset, providing more data and metadata to the model.
+- Changing the length of the sequence (`seplen` hyperparameter) that the model processes. Too short sequence (e.g. just past 2 states) does not contain enough information e.g. when ball just bounced off the edge - we would have just one position during the bounce and one after the bounce, but nothing before the bounce. Using longer sequence helped with stability and I ended up using `seplen` value of 10. Large values provided just diminishing returns, and they also prolonged the training.
+- In the end, scaling up the dataset to have more samples proved to be most effective.
 
-Initially there were also problems with collision detection.
-One of the major improvements regarding that was brought by changing the dataset generation process to do sample various game states in a more balanced manner, for example if left player losses 10x more than right player or if left paddle collides with ball much less often than right paddle, this imbalance needs to be remediated.
+## Collision detection problems
+Initially there were also problems with collision detection. One of the major improvements regarding that was brought by changing the dataset generation process to sample various game states in a more balanced manner, for example if left player losses 10x more than right player or if left paddle collides with ball much less often than right paddle, this imbalance needs to be remediated.
 
 ## Physics behavior artifacts
 Most of the misbehaviors are largely solved, although some of them still appear from time to time. The failure modes and artefacts are listed below:
@@ -221,57 +219,80 @@ Most of the misbehaviors are largely solved, although some of them still appear 
 
 ![after reset spiral](docs/paper/after-reset-spiral.png)
 
-- Collisions are sometimes misdetected and ball passed through the paddle. This was largely solved and does not happen anymore.
+- Collisions were sometimes misdetected and ball passed through the paddle. This was largely solved and does not happen anymore.
 
-- After bouncing off the paddle, the ball can end up spiraling before going to proper linear movement again.
+- After bouncing off the paddle, the ball can end up spiraling before going to proper linear movement again. Mostly solved.
 
-- Ball movement tied to the paddle movement speed changes. E.g. when paddle would move faster (user moving it faster than it was moved in DS generation). This would cause the ball movement to manifest weird arcs instead of linear movement. This is solved by changing the DS generation code to use various paddle movement speeds.
+- Ball movement tied to the paddle movement speed changes. E.g. when paddle would move faster (user moving it faster than it was moved during DS generation). This would cause the ball movement to manifest weird arcs instead of linear movement. This is solved by changing the DS generation code to use various paddle movement speeds.
 
-- Ball movement tied to paddle movement. E.g. when paddles were not moving at all, the ball would not move either. This was caused by undersampling of the case of static paddle, so the model did not see much examples of paddle not moving but ball still moving. Solved by changing DS generation mode to present this usecase more often.
+- Ball movement tied to paddle movement. E.g. when paddles were not moving at all, the ball would not move either. This was caused by undersampling of the case of static paddles, so the model did not see much examples of paddle not moving but ball still moving. Solved by changing DS generation mode to present this usecase more often.
 
 ## RNN vs GRU vs LSTM
 Since the ball movement problem is basically time series prediction problem, I experimented with variours Recurrent Neural Networks which can be used to solve this kind of problem.
-Baseline RNN worked only to a degree, I also experimented with GRU and ultimately ended up with using LSTM layers.
-I also experimented with various modifications of LSTM, e.g. attaching small attention like layer (dynamically computed weights) on top of the LSTM.
-As noted above, LSTM with Bidirectional modality prooved to bring the best results in the end.
+
+Baseline `RNN` worked only to a degree, I also experimented with `GRU` and ultimately ended up with using LSTM layers.
+
+I also experimented with various modifications of LSTM, e.g. attaching small attention like layer (dynamically computed weights) on top of the `LSTM`.
+
+As noted above, `LSTM` in `Bidirectional` mode proved to bring the best results in the end.
 
 # Length of training & sample efficiency
 One of the major issues of this project and whole approach is very low sample efficiency, resulting in need of very large number of samples and requiring long training.
+
 Using larger batch sizes did not solve the time issue either.
+
 The amount of samples in the dataset, resulting neural network parameter count and also time required for training is orders of magnitude larger than I would have estimated.
-For the physics model to be trained, it took 1d 3h on RTX5090, using 130 epochs, reaching test_loss 0.000568, by using batch size 8192, using 8M samples. 
-For the rendering model, it took ook 2d 18h to train on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, DS size of 2m samples (feature vectors x screenshots) for normal case and 500k samples for edge case. Larger batch size lead to higher loss and did not improve training time substantially. 
-All of these compute and memory requirements and dataset size seems much larger than expected to me. Leaving optimisation for future research.
+
+For the physics model to be trained, it took 1d 3h on RTX5090, using 130 epochs, reaching `test_loss` 0.000568, by using `batch_size` 8192, using 8M samples. 
+
+For the rendering model, it took 2d 18h to train on RTX5090. Reaching `test_loss` 0.00542, by using `batch_size` of 8, DS size of 2m samples (feature vectors x screenshots) for normal case and 500k samples for edge case. Larger batch size lead to higher loss and did not improve training time substantially. 
+
+All of these compute and memory requirements and dataset size seems much larger than expected to me. Leaving optimisation for future research, possible solutions are mentioned in later section.
 
 # WandB hyperparameter sweep
 
-I used Weights and Biases hyperparameter sweep which is a form of Neural Architecture Search as part of the research into ideal hyperparameter setup.
-The hyperparameter sweep setup that I used involved a Bayesian search with optimisation guided by lowering the test loss.
+As part of the research into ideal hyperparameter setup, I used `Weights and Biases` hyperparameter sweep which is a form of Neural Architecture Search.
+
+The hyperparameter sweep setup that I used involved a Bayesian search with optimisation guided by minimizing the test loss.
+
 Hyperparam sweep mainly informed batch size and optimal learning rate for both renderer and physics models.
-In the end, this WandB feature wasn't as much useful as I would have want, so I also used custom eval code in Jupyter notebooks, see below.
 
 # Eval code
 Similar to hyperparam sweep described above, I also used custom eval code with handcoded grid search, combined with Weights and Biases plotting.
+
 As opposed to WandB hyperparameter search, this was a brute force technique iterating over possible combinations of hyperparameters, logging loss metrics, basically a form of grid search.
-I used this mainly for physics model. For each distinct hyperparameter (e.g. network architecture - a certain PyTorch Module - say LSTMBidir vs GRU, or initial learning rate range) there was one eval notebook. This has downsides. While WandB hyperparameter sweeps can run in parallel, my custom eval code ran sequentially. Also, since my evals were more targetted, they mostl likely could find only local minima, where WandB hyperparameter sweep could search over more customized (and possibly larger) hyperparameter space and could be directed by Bayesian search and optimizing for test loss.
+
+I used this mainly for physics model. For each distinct hyperparameter (e.g. a network architecture - a certain PyTorch Module - say LSTMBidir vs GRU, or initial learning rate range) there was one eval notebook. 
+
+This has some downsides. While WandB hyperparameter sweeps can run in parallel, my custom eval code ran sequentially. 
+
+Also, since my evals were more targetted, they most likely could find only local minima, where WandB hyperparameter sweep could search over more customized (and possibly larger) hyperparameter space, directed by Bayesian search and optimizing for test loss, instead of just enumerating possible quantized hyperparameters.
 
 # Choice of Optimizer
-I evaluated 3 optimizers, all provided by PyTorch. SGD, Adam and AdamW. I evaluated them using both WandB hyperparameter sweep and custom eval notebooks.
-Of those three, AdamW converged fastest to the lowest loss.
+I evaluated 3 optimizers, all provided by PyTorch: `SGD`, `Adam` and `AdamW`.
+
+I evaluated them using both WandB hyperparameter sweep and custom eval notebooks.
+
+Of those three, `AdamW` converged fastest to the lowest loss.
 
 # Learning rate schedule
-Decaying learning rate can be used as form of regularization. I used ReduceLROnPlateau LR scheduler, which keeps the LR constant as long as target metric (here, the test loss) goes down. If target metric plateaus (no longer goes down or even starts to increase), the LR scheduler decreases the learning rate by given factor.
+Decaying learning rate can be used as form of regularization. I used `ReduceLROnPlateau` LR scheduler, which keeps the LR constant as long as target metric (here, the test loss) goes down. If target metric plateaus (no longer goes down or even starts to increase), the LR scheduler decreases the learning rate by given factor.
 
 # On implementation of common_train and utility code
-`common_train` and utility functions add a thin layer on top of PyTorch, Pandas and WandB code adding a notion of custom training steps, hyperparameter storage, logging and some convenience behaviors. After completing first epoch, the system will print ETA on how long the whole training will take, computed based on timing for first epoch.
-Upon completing each epoch, an ETA for next epoch completion is printed. System also allows to enable audio cues on epoch completion, providing sound notification on epoch completion. Distinct sounds for cases when loss is goes down or up can also be enabled, adding the user another modality to oversee the training process without need of regularly checking training logs.
-Training checkpoints can also be send to weights and biases, together with loss metrics.
-All the logging is passed to both STDIN and log file in append mode.
+`common_train` and utility functions add a thin layer on top of PyTorch, Pandas and WandB code adding a notion of custom training steps, hyperparameter storage, logging and some convenience features. 
+
+After completing first epoch, the system will print ETA on how long the whole training will take, calculated based on timing for first epoch.
+
+Upon completing each epoch, an ETA for next epoch completion is printed. System also allows to enable audio cues on epoch completion, providing sound notification on epoch completion. Distinct sounds for cases when loss goes down or up can also be enabled, providing another modality to the user to oversee the training process without need of regularly checking training logs.
+
+Training checkpoints can also be send to Weights and Biases web service, together with loss metrics.
+
+All the logging is passed to both `stdout` and log file in append mode.
 
 # Issues
 - Noisy rendering artifacts when ball approaches undersampled positions.
 
-- As stated above, major issue I see in the current approach and implementation are compute requirements, training, model (weight parameter count) and dataset size. These requirements are orders of magnitude larger than I would have intuitively expected. Leaving improvements for possible future research
+- As stated above, major issue I see in the current approach and implementation are compute requirements, training, model (weight parameter count) and dataset size. These requirements are orders of magnitude larger than I would have intuitively expected. Leaving improvements for possible future research.
     - If we compare the Python implementation of the game which has around 40kB of source code (no other assets since rendering was procedural) with size of both neural networks combined which have 23MB we can see the glaring difference. 
     - Both datasets combined clock around 2.4 GB compressed.
     - Training times are also very long, 2.5 days for rendering model and 1d 3 hours for the physics model, on RTX5090. For comparison, manually coding the Python game itself took under 1 hour.
@@ -281,13 +302,13 @@ All the logging is passed to both STDIN and log file in append mode.
 - Even more limited scalability to more complex games - more complex games (with multiple game screens, more moving objects, possible NPCs with "AI") would be even more difficult to sample data from, especially to sample less often encountered events, etc. This would require either a human to manually play through the game (with sampling running in the background) or having some sort of ad hoc AI (or LLM controlled bot) to do the playthrough with goal of reaching all possible game states, so they can be represented in the training dataset. More complex games would also presumably require even larger datasets or more pronnounced graphics (possibly with higher image resolution), which would also increase the compute requirements and training times.
 
 # Future research
-- Usage of LLMs and agents to speed up various parts of development. See above.
+- Usage of LLMs and agents to speed up various parts of development or optimize the neural architecture, dataset sampling protocol or overall concept.
 
-- Joint model handling both rendering and next state prediction.
+- Possible use of one joint model handling both rendering and next state prediction.
 
-- Improvements in efficiency, reducing training times and network and dataset size. Current compute requirements, model size, dataset size and training times are much longer than what I expected starting the project. Possible optimisations include different model architecture, different ways of sampling the prior, using of different features, possible joint model (for both renderer and physics) or using off the shelf image generation model or something similar to ControlNet. Another possible optimisation in regards to training speed is using lower floating point precision for model weights or using mixed precision training.
+- Improvements in efficiency, reducing training times and network and dataset size. Current compute requirements, model size, dataset size and training times are much longer than what I expected starting the project. Possible optimisations include different model architecture, different ways of sampling the prior, using of different features, possible joint model (for both renderer and physics) or using off the shelf image generation model or something similar to `ControlNet`. Another possible optimisation in regards to training speed is using lower floating point precision for model weights or using mixed precision training.
 
-- One major problem with this approach w.r.t scaling to other games is in order to represent the game, we need to sample all its possible states and pixel/image data, which is not always easy, especially if ones does not have control over the game's source code. In this project, I reimplemented the game first, so I had full control over the sampling process, but even then, some edge cases ended up undersampled and under-represented, even in the case of very simple game. More complex games with object persistence, multiple game screens, NPCs, rarely reachable game states, etc can be much harder to sample and represent in the training dataset. Future research could investigate this avenue of inquiry. Possible approaches are using of ad hoc AI to play the game, using some sort of general AI (LLM controlled bot) for the playthrough or training reinforcement learning agent to do the playthrough.
+- One major problem with this approach w.r.t scaling to other games is in order to represent the game, we need to sample all its possible states and pixel/image data, which is not always easy, especially if ones does not have control over the game's source code. In this project, I reimplemented the game first, so I had full control over the sampling process, but even then, some edge cases ended up undersampled and under-represented, even in the case of very simple game. More complex games with object persistence, multiple game screens, NPCs, rarely reachable game states, etc. can be much harder to sample and represent in the training dataset. Future research could investigate this avenue of inquiry. Possible approaches are using of ad hoc AI to play the game, using some sort of general AI (LLM controlled bot) for the playthrough or training reinforcement learning agent to do the playthrough.
 
 - Higher resolution image outputs: in theory, this would just require larger neural network (more layers, more parameters) + longer time to train
 
@@ -296,7 +317,7 @@ Please note that major part of the development was done in my internal monorepo 
 
 # Visual parity with original game
 - I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
-- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
+- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in `viewer.py`.
 
 # Reproducibility
 - After doing the final training runs I was satisfied with, I used the latest version of the codebase to reproduce all the results again, ensuring that the results were not a fluke or one off event.
@@ -313,31 +334,31 @@ Please note that major part of the development was done in my internal monorepo 
 # References
 
 ## Renderer model:
-- Original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
-- `torch.nn.ConvTranspose2d` vs `torch.nn.Upsample` https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
-- Article on Deconvolution and checkerboard artifacts: https://distill.pub/2016/deconv-checkerboard/
-- Great learning article on transposed convolutions https://d2l.ai/chapter_computer-vision/transposed-conv.html#connection-to-matrix-transposition
-- How to get rid of checkerboard artifacts https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts
+- Original inspiration: [https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html](https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html)
+- `torch.nn.ConvTranspose2d` vs `torch.nn.Upsample` [https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574](https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574)
+- Article on Deconvolution and checkerboard artifacts: [https://distill.pub/2016/deconv-checkerboard/](https://distill.pub/2016/deconv-checkerboard/)
+- Great learning article on transposed convolutions [https://d2l.ai/chapter_computer-vision/transposed-conv.html#connection-to-matrix-transposition](https://d2l.ai/chapter_computer-vision/transposed-conv.html#connection-to-matrix-transposition)
+- How to get rid of checkerboard artifacts [https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts](https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts)
 
 ## Physics - 2D ball movement and collision detection model
-- Char RNN tutorial https://docs.pytorch.org/tutorials/intermediate/char_rnn_generation_tutorial.html
-- Char RNN classification tutorial: https://docs.pytorch.org/tutorials/intermediate/char_rnn_classification_tutorial.html
-- Seq2seq translation tutorial https://docs.pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html#exercises
+- Char RNN tutorial [https://docs.pytorch.org/tutorials/intermediate/char_rnn_generation_tutorial.html](https://docs.pytorch.org/tutorials/intermediate/char_rnn_generation_tutorial.html)
+- Char RNN classification tutorial: [https://docs.pytorch.org/tutorials/intermediate/char_rnn_classification_tutorial.html](https://docs.pytorch.org/tutorials/intermediate/char_rnn_classification_tutorial.html)
+- Seq2seq translation tutorial [https://docs.pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html](https://docs.pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html)
 
 ## hyperparam sweeps
-- Configuration https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration
-- Parameter distributions https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys#distribution-options-for-random-and-bayesian-search
+- Configuration [https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration](https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration)
+- Parameter distributions [https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys#distribution-options-for-random-and-bayesian-search](https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys#distribution-options-for-random-and-bayesian-search)
 
 ## ONNX export, web inference using ORT
-- https://josh.earth/2023/04/15/canvas_scale_smooth
-- https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html
-- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js
-- https://github.com/onnx/onnx/discussions/6935
+- [https://josh.earth/2023/04/15/canvas_scale_smooth](https://josh.earth/2023/04/15/canvas_scale_smooth)
+- [https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html](https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html)
+- [https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js](https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js)
+- [https://github.com/onnx/onnx/discussions/6935](https://github.com/onnx/onnx/discussions/6935)
 
 # Misc:
-- Different weight init methods https://stackoverflow.com/questions/49433936/how-do-i-initialize-weights-in-pytorch
-- RNN weight init methods: https://discuss.pytorch.org/t/how-to-initialize-weights-bias-of-rnn-lstm-gru/2879
-- World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
+- Different weight init methods [https://stackoverflow.com/questions/49433936/how-do-i-initialize-weights-in-pytorch](https://stackoverflow.com/questions/49433936/how-do-i-initialize-weights-in-pytorch)
+- RNN weight init methods: [https://discuss.pytorch.org/t/how-to-initialize-weights-bias-of-rnn-lstm-gru/2879](https://discuss.pytorch.org/t/how-to-initialize-weights-bias-of-rnn-lstm-gru/2879)
+- World Models paper: Recurrent World Models Facilitate Policy Evolution: [https://worldmodels.github.io/](https://worldmodels.github.io/)
     - Served as conceptual inspiration and PoC that something similar can be achieved
 
 # AI usage statement
