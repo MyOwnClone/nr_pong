@@ -5,6 +5,15 @@ We already see large generative video models and some promptable world models do
 
 This project explores this topic.
 
+# Motivation - Why do this at all?
+It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
+This project therefore exists as:
+1. Technical curiosity a tech demo
+2. Research into turning deterministic videogames to stochastic deep learning models 
+3. Research into neural rendering 
+4. Research into time series modelling to simulate game physics using recurrent neural networks. 
+5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
+
 # Method
 
 The approach is twofold. We divide and conquer by separating a problem to that of rendering and physics simulation.
@@ -60,6 +69,17 @@ Various tutorials on https://docs.pytorch.org/tutorials show proper usage of rec
 LSTM is used for physics simulation in this project. It handles processing of ball movement, bounces of the horizontal edges and collision detection of ball colliding with paddles.
 A configurable `seplen` option defines the number of past states (describing paddle y positions, ball x and y positions, directions values for x and y axes with possible values of -1 and 1, reset_flag).
 Reset flag indicates whether the game over state happened in given sequence item.
+
+# What is done by neural networks and what is done by deterministic code
+- Performed by neural networks
+    - Game board rendering
+    - Ball movement, collision detection with paddles and bouces off the horizontal edges
+- Performed by deterministic code
+    - Paddle "AI" in follow mode (Y axis movement to match ball Y coord). This is mostly to demonstrate synergy between determinisitc code and neural network "simulation". Neural network could be also trained for this, but would be very simplistic.
+    - Input handling
+    - Game over detection, score counting, random positioning
+    - GUI around the game board
+    - Neural network inference itself of course
 
 # On implementation of game used to generate the dataset
 
@@ -236,11 +256,22 @@ All the logging is passed to both STDIN and log file in append mode.
 - Even more limited scalability to more complex games - more complex games (with multiple game screens, more moving objects, possible NPCs with "AI") would be even more difficult to sample data from, especially to sample less often encountered events, etc. This would require either a human to manually play through the game (with sampling running in the background) or having some sort of ad hoc AI (or LLM controlled bot) to do the playthrough with goal of reaching all possible game states, so they can be represented in the training dataset. More complex games would also presumably require even larger datasets or more pronnounced graphics (possibly with higher image resolution), which would also increase the compute requirements and training times.
 
 # Future research
-- Usage of LLMs and agents to speed up various parts of development.
+- Usage of LLMs and agents to speed up various parts of development. See above.
+
+- Joint model handling both rendering and next state prediction.
 
 - Improvements in efficiency, reducing training times and network and dataset size. Current compute requirements, model size, dataset size and training times are much longer than what I expected starting the project. Possible optimisations include different model architecture, different ways of sampling the prior, using of different features, possible joint model (for both renderer and physics) or using off the shelf image generation model or something similar to ControlNet. Another possible optimisation in regards to training speed is using lower floating point precision for model weights or using mixed precision training.
 
 - One major problem with this approach w.r.t scaling to other games is in order to represent the game, we need to sample all its possible states and pixel/image data, which is not always easy, especially if ones does not have control over the game's source code. In this project, I reimplemented the game first, so I had full control over the sampling process, but even then, some edge cases ended up undersampled and under-represented, even in the case of very simple game. More complex games with object persistence, multiple game screens, NPCs, rarely reachable game states, etc can be much harder to sample and represent in the training dataset. Future research could investigate this avenue of inquiry. Possible approaches are using of ad hoc AI to play the game, using some sort of general AI (LLM controlled bot) for the playthrough or training reinforcement learning agent to do the playthrough.
+
+- Higher resolution image outputs: in theory, this would just require larger neural network (more layers, more parameters) + longer time to train
+
+# Development workflow
+Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
+
+# Visual parity with original game
+- I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
+- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
 
 # References
 

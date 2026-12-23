@@ -18,19 +18,20 @@ Same neural network pong exported as ONNX running in browser:
 
 ![web viewer](docs/readme/web-onnx.png) ![web onnx inference gif](docs/readme/onnx-inference.gif)
 
+# What the project entails?
+This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
+It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
+Users can observe the "template" PyGame's code, generate training dataset using that template game, train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game
+
+# Game vs Neural network
+The actual comparison of the Python game vs the neural network implementation are heavily unfavorable towards neural net implementation: Python code is around 40kB, neural networks implementing similar functionality have around 23MBs. That is multiple OOM larger on just a storage metrics, but the neural network implementation also needs more compute and memory.
+Final training runs (after many trials and errors) took 2 days 18s for renderer model and 1d 3h for physics model on RTX5090, again very long for times for a very simple game. Manually implementing the pong game (which I did to get training dataset samples) took me less than 1 hour of manual Python coding. This is very unfavorable comparison, for neural network approach. 
+Leaving optimisations for possible future research.
+
 # !!!VSCode users!!!
 **Note that VSCode does not like too many files in project directories, in which case Python, Markdown and other extensions get stuck and e.g. Python debugger won't start.**
 
 **Therefore I recommend storing the dataset OUTSIDE of the project folder.**
-
-
-# Development workflow
-Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
-
-# Visual parity with original
-- I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
-- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
-
 
 # Requirements
 
@@ -119,7 +120,6 @@ Please note that major part of the development was done in my internal monorepo 
 
 ## Inference
 
-
 ### Run the game - if you trained your models
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
@@ -145,45 +145,11 @@ Please note that major part of the development was done in my internal monorepo 
 2. Run `python3 -m http.server` so `index.html`, onnx files and others are served in a way that browser can access them.
 3. Open http://0.0.0.0:8000/index.html in your browser browser.
 
-# What is this?
-This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
-It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
-Users can observe the "template" PyGame's code, can generate training dataset using that template game, can train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game.
-
-# Game vs Neural network
-The actual comparison of the Python game vs the neural network implementation are heavily unfavorable towards neural net implementation: Python code is around 40kB, neural networks implementing similar functionality have around 23MBs. That is multiple OOM larger on just a storage metrics, but the neural network implementation also needs more compute and memory.
-Final training runs (after many trials and errors) took 2 days 18s for renderer model and 1d 3h for physics model on RTX5090, again very long for times for a very simple game. Manually implementing the pong game (which I did to get training dataset samples) took me less than 1 hour of manual Python coding. This is very unfavorable comparison, for neural network approach. 
-Leaving optimisations for possible future research.
-
-# What is done by neural networks and what is done by deterministic code
-- Performed by neural networks
-    - Game board rendering
-    - Ball movement, collision detection with paddles and bouces off the horizontal edges
-- Performed by deterministic code
-    - Paddle "AI" in follow mode (Y axis movement to match ball Y coord). This is mostly to demonstrate synergy between determinisitc code and neural network "simulation". Neural network could be also trained for this, but would be very simplistic.
-    - Input handling
-    - Game over detection, score counting, random positioning
-    - GUI around the game board
-    - Neural network inference itself of course :-)
-
-# Why do this at all?
-It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
-This project therefore exists as:
-1. Technical curiosity a tech demo
-2. Research into turning deterministic videogames to stochastic deep learning models 
-3. Research into neural rendering 
-4. Research into time series modelling to simulate game physics using recurrent neural networks. 
-5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
-
 # Libraries used
 - For dataset generation: `PyGame`
 - For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`), `torchmetrics` (for SSIM loss used in renderer training)
 - For inference: `Tkinter`
 - For browser inference: `ONNX Runtime - ORT`
-
-# FAQ
-- Q: Could the renderer resolution be better?
-- A: Yes, it would just require larger neural network (more layers, more parameters), which would take longer time to train
 
 # Dataset downloads
 Both datasets can be generated by users (see [How to run and replicate](#How-to-run-and-replicate)) or downloaded below.
@@ -224,50 +190,6 @@ Providing two versions of datasets generated with different versions of this cod
 - `math2d.py` - collision detection that is used in the `game` subproject, which is used for generating training dataset. Also used in viewer.py when user sets deterministic simulation mode instead of neural network sim.
 - `metadata.json` - instead of repeating constant column/values (e.g. maximal position value used for de/normalisation) in each row of the dataset, these can be extracted to the `metadata.json` file and later injected to the Dataset classes.
 - `.mp3 files` - used as notification when training epoch completes (similar to Google Collab notifications). There are distinct sounds for loss going lower and higher.
-
-# Known Issues
-- Noisy rendering artefacts depend on particular dataset generated: When doing reproducibility training on newly generated dataset, renderer provided slightly noisier image then when using original dataset (which was generated using earlier version of this codebase). This can be either due to behavioral changes introduced later in the code, or just due to the randomness of generation process.
-- Occasional noise appearing on the game screen, more often when ball approaches edges of the screen. In theory, could be solved by generating more samples of the "near edges" dataset and then training using that.
-- Low sample efficiency - both rendering and physics model require in order of millions of samples to be successfully trained. Same applies to training times, which are around 20hrs on RTX 5090. For a problem of this complexity, sample efficiency should be much higher and training times much lower. Higher batch sizes speed up the training, but not significantly enough.
-- Model size/parameter count - both rendering and physics models require order of magnitude more parameters that would be intuitively expected for a problem of this class.
-
-# Future research
-- Investigate use of different activation functions for renderer model, Sigmoid would be more fitting for 0-1 output range.
-- Joint model: use one model for both rendering and physics
-- Investigate how this approach scales to different arcade games.
-
-# Could this scale to more complex games?
-- Similar approach can be used to other similarly complex arcade games, presumably the ones with just one screen without "camera" movement. Anything more complex with objects disappearing and reappearing would probably require different neural architecture and overal setup.
-- Rendering wise this approach scales to more complex scenes, I already tested it few years back. I prepared a dataset within Unity with 3D character and trained ad hoc neural renderer that was able to render this scene, including vertical axis rotation of the 3d model and model casting proper shadows.
-
-# References
-
-## Renderer model:
-- Original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
-- `torch.nn.ConvTranspose2d` vs `torch.nn.Upsample` https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
-- Article on Deconvolution and checkerboard artifacts: https://distill.pub/2016/deconv-checkerboard/
-- Great learning article on transposed convolutions https://d2l.ai/chapter_computer-vision/transposed-conv.html#connection-to-matrix-transposition
-- How to get rid of checkerboard artifacts https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts
-## Physics - 2D ball movement and collision detection model
-- Char RNN tutorial https://docs.pytorch.org/tutorials/intermediate/char_rnn_generation_tutorial.html
-- Char RNN classification tutorial: https://docs.pytorch.org/tutorials/intermediate/char_rnn_classification_tutorial.html
-- Seq2seq translation tutorial https://docs.pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html#exercises
-
-## hyperparam sweeps
-- Configuration https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration
-- Parameter distributions https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys#distribution-options-for-random-and-bayesian-search
-
-## ONNX export, web inference using ORT
-- https://josh.earth/2023/04/15/canvas_scale_smooth
-- https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html
-- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js
-- https://github.com/onnx/onnx/discussions/6935
-
-# Misc:
-- Different weight init methods https://stackoverflow.com/questions/49433936/how-do-i-initialize-weights-in-pytorch
-- RNN weight init methods: https://discuss.pytorch.org/t/how-to-initialize-weights-bias-of-rnn-lstm-gru/2879
-- World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
-    - Served as conceptual inspiration and PoC that something similar can be achieved
 
 # AI usage statement
 - No coding AI/LLM or AI agent was used in making this project.
