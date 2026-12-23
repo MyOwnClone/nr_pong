@@ -7,12 +7,14 @@ The project explores this topic.
 
 # Motivation - Why do this at all?
 It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of a deterministic application.
+
 This project therefore exists as:
-1. A technical curiosity,  a tech demo
+
+1. A technical curiosity tech demo
 2. Research into turning deterministic videogames to stochastic deep learning models 
 3. Research into neural rendering 
-4. Research into time series modelling to simulate game physics using recurrent neural networks
-5. Shows how to do this all end-to-end - how to code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
+4. Research into time series modelling to simulate game physics using Recurrent Neural Networks
+5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
 
 # Method
 
@@ -81,15 +83,15 @@ A configurable `seplen` option defines the number of past states (describing pad
 Reset flag indicates whether the game over state happened in given sequence item.
 
 # What is done by neural networks and what is done by deterministic code
-- Performed by neural networks:
+- Performed by neural networks
     - Game board rendering
-    - Ball movement, collision detection with paddles and bouces off the horizontal edges
-- Performed by deterministic code:
-    - Paddle "AI" in follow mode (Y axis movement to match ball Y coord). This is mostly to demonstrate synergy between determinisitc code and neural network "simulation". Neural network could be also trained for this, but would be very simplistic.
-    - User input handling
-    - Game over state detection, score counting, random reset positioning
+    - Ball movement, collision detection with paddles and bounces off the horizontal edges
+- Performed by deterministic code
+    - Paddle “AI” in follow mode (Y axis movement to match ball Y coord). This is mostly to demonstrate the synergy between deterministic code and the neural network "simulation". The neural network could be also trained for this, but it would be very simplistic.
+    - Input handling
+    - Game over detection, score counting, random positioning
     - GUI around the game board
-    - Neural network inference itself
+    - Neural network inference itself 
 
 # On implementation of game used to generate the dataset
 
