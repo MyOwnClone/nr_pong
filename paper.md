@@ -36,7 +36,7 @@ DC GAN achitecture was introduced in the paper: UNSUPERVISED REPRESENTATION LEAR
 I also tried to implement DC GAN like architecture once in the past in a private project - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
 
 ![alt text](docs/paper/pixynapse.jpg)
-![alt text](docs/paper/pixynapse.webm)
+![alt text](docs/paper/pixynapse.gif)
 
 ## RNNs, GRUs and LSTMs
 Recurent neural networks keep a hidden state acting as a memory. On step t=1, a hidden state from step t=0 is passed to the network along the regular input. This allows RNNs to model problems where a notion of memory is useful. In our case, the memory provides a latent representation of past states of the game - e.g. past positions of ball and paddles. This representation is created by learnable transformation during training. When RNN is applied on a input sequence, each item in the sequence is passed through the network while hidden state of the network from previous sequence item is passed as additional input.
