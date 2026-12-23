@@ -53,6 +53,14 @@ The game implementation also need to have reliable collision detection algorithm
 After iterating on multiple approaches, I used the approach from https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/ which I have adapted in `rect_circle_collision_clamp()` in `math2d.py
 
 # Dataset, data formats, normalization
+
+
+| Type | Recommended number of samples | Data size in MB for recommended amount of samples  | Notes | How to generate |
+| --- | --- | --- | --- | --- |
+| Renderer (pix) - grad | 2M | ~1.8 GB compressed (xz, image data already pre-compressed with PNG compression) |  Grad - color with gradient as a background, colored paddles and ball, normal positions | DS Gen->Sample Pix - Gradient or `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>` |
+| Renderer (pix) - grad near edges | 500k |  ~ 470MB compressed (xz archive, image data already pre-compressed with PNG compression) | Grad near edges - color with gradient as a background, colored paddles and ball, samples where paddles and ball are near screen edges, which are normally undersampled | DS Gen->Sample Pix - Gradient near edges or `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`|
+| Ball physics + collision detection + bounces | 8M | 31MB compressed (xz) | | DS Gen ->Sample ball physics or `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>` |
+
 Dataset columns are normalized before training. Position values are divided by `max_position`, which is stored in `metadata.json`.
 In ground truth state, positions are in the range 0-400, they get normalized by dividing by `max_position`, which equals to 400, resulting in values between 0-1.
 Directions can be of values 1 or -1 on each axis. They are normalized by first moving into 0-2 range and then dividing by 2.
@@ -60,13 +68,13 @@ Directions can be of values 1 or -1 on each axis. They are normalized by first m
 
 ## Neural network architectures
 
-| Model |  Parameter count   |  Layers   | Details |
-| --- | --- | --- | --- |
-| Renderer (pix), PixelShuffler_64 | 4 739 427 | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 |
-| Physics (phys), LSTMLinBNBidir | 932 635  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) |
+| Model |  Parameter count   | Size (MBs) |  Layers   | Details | hyperparameters |
+| --- | --- | --- | --- | --- | --- |
+| Renderer (pix), PixelShuffler_64 | 4 739 427 | 19MB (32b float precision) | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 | Batch size: 8, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 40 epochs  |
+| Physics (phys), LSTMLinBNBidir | 932 635 | 3MB (32b float precision)  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) | Batch size: 8192, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 130 epochs |
 
 # Rendering model - `pix`
-- Takes ball and paddle positions as input vector and produces 2D matrix of 3 channel pixel values (RGB).
+- Takes ball and paddle positions as input vector and produces 2D matrix of 3 channel pixel values (RGB). Output resolution is 64x64 pixels.
 - Inspired by DCGAN, where model received noise vector and "upscaled" it through inverse convolutions to full image.
     - This upscaling from 1D input to 2D image through multiple consecutive layers is the central principle used in the rendering model
 - One of my friends described this upscaling approach (from scene description vector to pixel data) to a metaphor of basically compressing all the game states and pixel outputs into gigantic LUT, the neural network being the elaborate LUT here. I think this notion helps with understanding the underlying mechanism.
@@ -197,17 +205,22 @@ Upon completing each epoch, an ETA for next epoch completion is printed. System 
 Training checkpoints can also be send to weights and biases, together with loss metrics.
 All the logging is passed to both STDIN and log file in append mode.
 
-# On Python TkInter viewer
-
-# On web ONNX viewer
-
 # Issues
+- Noisy rendering artifacts when ball approaches undersampled positions.
 
-# Questions of scaling
+- As stated above, major issue I see in the current approach and implementation are compute requirements, training, model (weight parameter count) and dataset size. These requirements are orders of magnitude larger than I would have intuitively expected. Leaving improvements for possible future research
+    - If we compare the Python implementation of the game which has around 40kB of source code (no other assets since rendering was procedural) with size of both neural networks combined which have 23MB we can see the glaring difference. 
+    - Both datasets combined clock around 2.4 GB compressed.
+    - Training times are also very long, 2.5 days for rendering model and 1d 3 hours for the physics model, on RTX5090. For comparison, manually coding the Python game itself took under 1 hour.
 
-## To different arcade games
+- Limited scalability to different games of same type. Even for similarly complex games, significant time would be taken to do feature engineering, data export, processing and transformation and then retraining the models, including multiple trial and errors, and possible hyperparameter optimisations.
 
-## More complex games
+- Even more limited scalability to more complex games - more complex games (with multiple game screens, more moving objects, possible NPCs with "AI") would be even more difficult to sample data from, especially to sample less often encountered events, etc. This would require either a human to manually play through the game (with sampling running in the background) or having some sort of ad hoc AI (or LLM controlled bot) to do the playthrough with goal of reaching all possible game states, so they can be represented in the training dataset. More complex games would also presumably require even larger datasets or more pronnounced graphics (possibly with higher image resolution), which would also increase the compute requirements and training times.
 
 # Future research
+- Usage of LLMs and agents to speed up various parts of development.
+
+- Improvements in efficiency, reducing training times and network and dataset size. Current compute requirements, model size, dataset size and training times are much longer than what I expected starting the project. Possible optimisations include different model architecture, different ways of sampling the prior, using of different features, possible joint model (for both renderer and physics) or using off the shelf image generation model or something similar to ControlNet. Another possible optimisation in regards to training speed is using lower floating point precision for model weights or using mixed precision training.
+
+- One major problem with this approach w.r.t scaling to other games is in order to represent the game, we need to sample all its possible states and pixel/image data, which is not always easy, especially if ones does not have control over the game's source code. In this project, I reimplemented the game first, so I had full control over the sampling process, but even then, some edge cases ended up undersampled and under-represented, even in the case of very simple game. More complex games with object persistence, multiple game screens, NPCs, rarely reachable game states, etc can be much harder to sample and represent in the training dataset. Future research could investigate this avenue of inquiry. Possible approaches are using of ad hoc AI to play the game, using some sort of general AI (LLM controlled bot) for the playthrough or training reinforcement learning agent to do the playthrough.
 
