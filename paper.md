@@ -172,7 +172,22 @@ All of these compute and memory requirements and dataset size seems much larger 
 
 # WandB hyperparameter sweep
 
+I used Weights and Biases hyperparameter sweep which is a form of Neural Architecture Search as part of the research into ideal hyperparameter setup.
+The hyperparameter sweep setup that I used involved a Bayesian search with optimisation guided by lowering the test loss.
+Hyperparam sweep mainly informed batch size and optimal learning rate for both renderer and physics models.
+In the end, this WandB feature wasn't as much useful as I would have want, so I also used custom eval code in Jupyter notebooks, see below.
+
 # Eval code
+Similar to hyperparam sweep described above, I also used custom eval code with handcoded grid search, combined with Weights and Biases plotting.
+As opposed to WandB hyperparameter search, this was a brute force technique iterating over possible combinations of hyperparameters, logging loss metrics, basically a form of grid search.
+I used this mainly for physics model. For each distinct hyperparameter (e.g. network architecture - a certain PyTorch Module - say LSTMBidir vs GRU, or initial learning rate range) there was one eval notebook. This has downsides. While WandB hyperparameter sweeps can run in parallel, my custom eval code ran sequentially. Also, since my evals were more targetted, they mostl likely could find only local minima, where WandB hyperparameter sweep could search over more customized (and possibly larger) hyperparameter space and could be directed by Bayesian search and optimizing for test loss.
+
+# Choice of Optimizer
+I evaluated 3 optimizers, all provided by PyTorch. SGD, Adam and AdamW. I evaluated them using both WandB hyperparameter sweep and custom eval notebooks.
+Of those three, AdamW converged fastest to the lowest loss.
+
+# Learning rate schedule
+Decaying learning rate can be used as form of regularization. I used ReduceLROnPlateau LR scheduler, which keeps the LR constant as long as target metric (here, the test loss) goes down. If target metric plateaus (no longer goes down or even starts to increase), the LR scheduler decreases the learning rate by given factor.
 
 # On implementation of common_train and utility code
 
