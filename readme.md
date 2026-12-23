@@ -238,8 +238,10 @@ Providing two versions of datasets generated with different versions of this cod
 # References
 
 ## Renderer model:
-- original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
-- torch.nn.ConvTranspose2d vs torch.nn.Upsample https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
+- Original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
+- `torch.nn.ConvTranspose2d` vs `torch.nn.Upsample` https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
+- Article on Deconvolution and checkerboard artifacts: https://distill.pub/2016/deconv-checkerboard/
+- Great learning article on transposed convolutions https://d2l.ai/chapter_computer-vision/transposed-conv.html#connection-to-matrix-transposition
 - How to get rid of checkerboard artifacts https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts
 ## Physics - 2D ball movement and collision detection model
 - Char RNN tutorial https://docs.pytorch.org/tutorials/intermediate/char_rnn_generation_tutorial.html

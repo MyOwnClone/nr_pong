@@ -5,6 +5,8 @@ We already see large generative video models and some promptable world models do
 
 This project explores this topic.
 
+# Method
+
 The approach is twofold. We divide and conquer by separating a problem to that of rendering and physics simulation.
 Each would be handled by its own neural network and separate dataset, both sampled from the same prior, in this case handcrafted PyGame clone of the Pong game.
 
@@ -30,15 +32,26 @@ This is what I used initially for the renderer, however, one aspect of the appro
 
 DC GAN achitecture was introduced in the paper: UNSUPERVISED REPRESENTATION LEARNING WITH DEEP CONVOLUTIONAL GENERATIVE ADVERSARIAL NETWORKS https://arxiv.org/pdf/1511.06434
 
+I also tried to implement DC GAN like architecture once in the past in a private project - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
+
+![alt text](docs/paper/pixynapse.jpg)
+
 ## RNNs, GRUs and LSTMs
 Recurent neural networks keep a hidden state acting as a memory. On step t=1, a hidden state from step t=0 is passed to the network along the regular input. This allows RNNs to model problems where a notion of memory is useful. In our case, the memory provides a latent representation of past states of the game - e.g. past positions of ball and paddles. This representation is created by learnable transformation during training. When RNN is applied on a input sequence, each item in the sequence is passed through the network while hidden state of the network from previous sequence item is passed as additional input.
 RNNs can be used for regression and classification and also for time series prediction.
 
 RNNs can face some problems. For one, latest hidden state - a memory - could overwrite earlier memories, causing the network to remember just one past state. Therefore some memory management, weighing and gating is required. Other problem is that of learning. Since RNNs can process sequences, during a training a gradient needs to pass through unrolled version of RNN before weight updates. Unrolled version of RNN is basically each RNN layer repeated sequence_length times. This effectively makes the RNN a deeper network, which can introduce problems for passing of the gradient, leading to a problem called vanishing gradient. GRUs and LSTMs try to solve these problems.
 
+RNN image taken from wikipedia (https://en.wikipedia.org/wiki/Recurrent_neural_network), showing compressed RNN cell and temporally unfolded version (when processing sequence of N items):
+
+![RNN image from wikipedia](docs/paper/rnn-image.png)
+
 GRU - Gated recurrent units improve upon the plain RNNs by having a gating mechanism controlled by learnable parameters, where the gating mechanism controls which of the input sequence data as passed to output, to the memory and how they interact. This should help with the memory problem described above. GRUs were introduced in [paper](https://arxiv.org/abs/1406.1078).
 
 LSTM - Long Short Term Memory - improve upon plain RNNs by introducing more separate gates for controlling how the state and inputs are transformed into the next state, output and internal cell state. They allow the network to capture more of long term temporal relationships. LSTMs also partially solve vanishing gradient problem. LSTMs were introduces in Sepp Hochreiter; Jürgen Schmidhuber (1997). "Long short-term memory". Neural Computation: [Link to paper](https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory)
+
+Structure of LSTM cell (wikipedia: https://en.wikipedia.org/wiki/Long_short-term_memory)
+![LSTM cell image from wikipedia](docs/paper/lstm-cell.png)
 
 Various tutorials on https://docs.pytorch.org/tutorials show proper usage of recurrent neural networks, I used them during the research phase to familiarize myself with the Recurrent Neural Network architectures, including plain RNN, GRUs and LSTMs. When applying to the NrPong project, LSTM proved to have best performance (lowest loss).
 
@@ -96,9 +109,7 @@ SSIM loss is employed through the use of `torchmetrics` package.
 ## Finding the right model
 Solution to the grid artefact problem was to NOT use ConvTranspose2D but instead use Convolutional layer to first upscale the number of internal channel (which would not increase the spatial dimensions yet), but provided learnable transformation and then using Pixel Shuffler layer, which basically trades the channel dimension for spatial dimension. These two layers together effectively provided "spatial" upscaling from feature vector (description of the scene with object positions) to the final pixel image data, without the grid-like artefacts.
 
-## Previous version of the renderer concept - Unity
-
-## Problems with ConvTranposed2D
+## Problems with Deconvolution / ConvTranposed2D
 
 Initial implementation based on the ConvTranspose2D upscaling approach generated "gridlike" artefacts where parts of the image seemed to be overlaid by the grid, occluding the expected content.
 This can be seen on the screenshow below where the ball is occluded by line. This line is part of regular grid which was occluding other dynamic parts of image too.
@@ -108,6 +119,11 @@ This can be seen on the screenshow below where the ball is occluded by line. Thi
 The other pattern which ConvTransposed2D introduced is shown below. Instead of dynamic parts of the image (paddles and balls) being at expected pisitions, parts of them were rendered alongside the grid like pattern.
 
 ![alt text](docs/paper/convtransposed-2d-artifact-2.png)
+
+There is a great article on Deconvolution causing checkerboard artifacts which explains how the artifacts came to be: https://distill.pub/2016/deconv-checkerboard/
+Image from the same article shows the checkerboarding artifact:
+
+![alt text](docs/paper/deconv-artifacts.png)
 
 ## Problems with understampled edge cases and noisy artifacts
 
@@ -224,3 +240,36 @@ All the logging is passed to both STDIN and log file in append mode.
 
 - One major problem with this approach w.r.t scaling to other games is in order to represent the game, we need to sample all its possible states and pixel/image data, which is not always easy, especially if ones does not have control over the game's source code. In this project, I reimplemented the game first, so I had full control over the sampling process, but even then, some edge cases ended up undersampled and under-represented, even in the case of very simple game. More complex games with object persistence, multiple game screens, NPCs, rarely reachable game states, etc can be much harder to sample and represent in the training dataset. Future research could investigate this avenue of inquiry. Possible approaches are using of ad hoc AI to play the game, using some sort of general AI (LLM controlled bot) for the playthrough or training reinforcement learning agent to do the playthrough.
 
+# References
+
+## Renderer model:
+- Original inspiration: https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
+- `torch.nn.ConvTranspose2d` vs `torch.nn.Upsample` https://discuss.pytorch.org/t/torch-nn-convtranspose2d-vs-torch-nn-upsample/30574
+- Article on Deconvolution and checkerboard artifacts: https://distill.pub/2016/deconv-checkerboard/
+- Great learning article on transposed convolutions https://d2l.ai/chapter_computer-vision/transposed-conv.html#connection-to-matrix-transposition
+- How to get rid of checkerboard artifacts https://stackoverflow.com/questions/59101333/how-to-get-rid-of-checkerboard-artifacts
+
+## Physics - 2D ball movement and collision detection model
+- Char RNN tutorial https://docs.pytorch.org/tutorials/intermediate/char_rnn_generation_tutorial.html
+- Char RNN classification tutorial: https://docs.pytorch.org/tutorials/intermediate/char_rnn_classification_tutorial.html
+- Seq2seq translation tutorial https://docs.pytorch.org/tutorials/intermediate/seq2seq_translation_tutorial.html#exercises
+
+## hyperparam sweeps
+- Configuration https://docs.coreweave.com/products/wandb/sweeps/define-sweep-configuration
+- Parameter distributions https://docs.coreweave.com/products/wandb/sweeps/sweep-config-keys#distribution-options-for-random-and-bayesian-search
+
+## ONNX export, web inference using ORT
+- https://josh.earth/2023/04/15/canvas_scale_smooth
+- https://fs-eire.github.io/onnxruntime/docs/tutorials/web/ep-webgpu.html
+- https://github.com/elliotwaite/pytorch-to-javascript-with-onnx-js
+- https://github.com/onnx/onnx/discussions/6935
+
+# Misc:
+- Different weight init methods https://stackoverflow.com/questions/49433936/how-do-i-initialize-weights-in-pytorch
+- RNN weight init methods: https://discuss.pytorch.org/t/how-to-initialize-weights-bias-of-rnn-lstm-gru/2879
+- World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
+    - Served as conceptual inspiration and PoC that something similar can be achieved
+
+# AI usage statement
+- No coding AI/LLM or AI agent was used in making this project.
+- The only AI involved in development of this project were occasional "AI overview" or "AI search" search results in Google Search or Duck Duck Go.
