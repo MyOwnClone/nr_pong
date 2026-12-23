@@ -33,70 +33,80 @@ The approach goes like this:
 # Prior work
 
 ## World Models paper: Recurrent World Models Facilitate Policy Evolution
+This project served as conceptual inspiration and proof of concept that something similar can be achieved.
 [https://worldmodels.github.io/](https://worldmodels.github.io/)
-Served as conceptual inspiration and proof of concept that something similar can be achieved.
 
-## DCGAN inspiration
-[https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html](https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html)
+
+## DCGAN paper and PyTorch code sample
 The idea of using noise vector as input and then upscaling it to larger 2d spatial dimensions originates from here.
-The GAN aspect of this paper is not used in the nr_pong project.
-This is what I used initially for the renderer, however, one aspect of the approach was unsatisfactory: ConvTransposed2D led to grid-like artifacts, so after trial and error and web research, I resorted to use Conv layers and PixelShuffler layer. See later sections.
 
-DC GAN achitecture was introduced in the paper: Unsupervised representation learning with Deep Convolutional Generative Adversarial Networks [https://arxiv.org/pdf/1511.06434](https://arxiv.org/pdf/1511.06434)
+That is what I used initially for the renderer, however, one aspect of said approach was unsatisfactory: ConvTransposed2D led to grid-like checkerboard artifacts, so after trial and error and web research, I resorted to use Conv and PixelShuffler layers. See later sections.
+
+The GAN aspect of this paper is not used in the nr_pong project.
+
+
+DCGAN achitecture was introduced in the paper: Unsupervised representation learning with Deep Convolutional Generative Adversarial Networks [https://arxiv.org/pdf/1511.06434](https://arxiv.org/pdf/1511.06434)
+
+[https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html](https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html)
 
 ## Pixynapse project
-I also tried to implement DC GAN like architecture once in the past in anoterh pet project of mine - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
+I also tried to implement DC GAN like architecture once in the past in another pet project of mine - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
+
+You can see screenshot and video from Pixynapse project below:
 
 ![alt text](docs/paper/pixynapse.jpg)
 ![alt text](docs/paper/pixynapse.gif)
 
 ## RNNs, GRUs and LSTMs
-Recurent neural networks keep a hidden state acting as a memory. On step t=1, a hidden state from step t=0 is passed to the network along the regular input. This allows RNNs to model problems where a notion of memory is useful. In our case, the memory provides a latent representation of past states of the game - e.g. past positions of ball and paddles. This representation is created by learnable transformation during training. When RNN is applied on a input sequence, each item in the sequence is passed through the network while hidden state of the network from previous sequence item is passed as additional input.
-RNNs can be used for regression and classification and also for time series prediction.
+Recurent neural networks keep a hidden state acting as a memory. On a step `t=1`, a hidden state from step `t=0` is passed to the network along the regular inputs. This allows RNNs to model problems where a notion of memory is useful. In our case, the memory provides a latent representation of past states of the game - e.g. past positions of ball and paddles. This representation is created by learnable transformation during training. When RNN is applied on a input sequence, each item in the sequence is passed through the network while hidden state of the network from previous sequence item is passed as additional input.
+RNNs can be used for regression and classification and also for time series prediction. Problem of physical behavior in `nr_pong` is similar to time series prediction.
 
-RNNs can face some problems. For one, latest hidden state - a memory - could overwrite earlier memories, causing the network to remember just one past state. Therefore some memory management, weighing and gating is required. Other problem is that of learning. Since RNNs can process sequences, during a training a gradient needs to pass through unrolled version of RNN before weight updates. Unrolled version of RNN is basically each RNN layer repeated sequence_length times. This effectively makes the RNN a deeper network, which can introduce problems for passing of the gradient, leading to a problem called vanishing gradient. GRUs and LSTMs try to solve these problems.
+`RNNs` have downsides, though. For one, last version hidden state - a memory - could overwrite earlier memories, causing the network to remember just one past state and forget the rest. Therefore some memory management, weighing and gating is required. Training is another problem. Since RNNs can process sequences, during a training a gradient needs to pass through unrolled version of RNN before weight updates. Unrolled (temporaly unfolded) version of RNN is basically each RNN layer repeated `sequence_length` times. This effectively makes the RNN a deeper network, which can introduce problems for passing of the gradient, leading to a problem called `vanishing gradient`. GRUs and LSTMs try to solve these problems.
 
 RNN image taken from wikipedia [https://en.wikipedia.org/wiki/Recurrent_neural_network](https://en.wikipedia.org/wiki/Recurrent_neural_network), showing compressed RNN cell and temporally unfolded version (when processing sequence of N items):
 
 ![RNN image from wikipedia](docs/paper/rnn-image.png)
 
-GRU - Gated recurrent units improve upon the plain RNNs by having a gating mechanism controlled by learnable parameters, where the gating mechanism controls which of the input sequence data as passed to output, to the memory and how they interact. This should help with the memory problem described above. GRUs were introduced in [paper](https://arxiv.org/abs/1406.1078).
+`GRU` - Gated recurrent units improve upon the plain RNNs by having a gating mechanism controlled by learnable parameters, where the gating mechanism controls which of the input sequence data is passed to output, to the memory and how they interact. This should help with the memory problem described above. GRUs were introduced in [paper](https://arxiv.org/abs/1406.1078).
 
-LSTM - Long Short Term Memory - improve upon plain RNNs by introducing more separate gates for controlling how the state and inputs are transformed into the next state, output and internal cell state. They allow the network to capture more of long term temporal relationships. LSTMs also partially solve vanishing gradient problem. LSTMs were introduces in Sepp Hochreiter; Jürgen Schmidhuber (1997). "Long short-term memory". Neural Computation: [Link to paper](https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory)
+`LSTM` - Long Short Term Memory - improve upon plain RNNs by introducing more separate gates for controlling how the state and inputs are transformed into the next state, output and internal cell state. They allow the network to capture more of long term temporal relationships. LSTMs also partially solve vanishing gradient problem. LSTMs were introduced in Sepp Hochreiter; Jürgen Schmidhuber (1997). "Long short-term memory". Neural Computation: [Link to paper](https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory)
 
 Structure of LSTM cell (wikipedia: [https://en.wikipedia.org/wiki/Long_short-term_memory](https://en.wikipedia.org/wiki/Long_short-term_memory))
 ![LSTM cell image from wikipedia](docs/paper/lstm-cell.png)
 
-Various tutorials on https://docs.pytorch.org/tutorials show proper usage of recurrent neural networks, I used them during the research phase to familiarize myself with the Recurrent Neural Network architectures, including plain RNN, GRUs and LSTMs. When applying to the NrPong project, LSTM proved to have best performance (lowest loss).
+Various articles on [https://docs.pytorch.org/tutorials](https://docs.pytorch.org/tutorials) show proper usage of recurrent neural networks, I used code samples during the research phase to familiarize myself with the Recurrent Neural Network architectures, including plain `RNN`, `GRUs`, `LSTMs` and their implementations in PyTorch. When applying to the `nr_pong` project, LSTM proved to have the best performance (lowest loss).
 
-LSTM is used for physics simulation in this project. It handles processing of ball movement, bounces of the horizontal edges and collision detection of ball colliding with paddles.
+`LSTM` is used for physics simulation in this project. It handles processing of ball movement, bounces off of the horizontal edges and collision detection of ball colliding with paddles.
 A configurable `seplen` option defines the number of past states (describing paddle y positions, ball x and y positions, directions values for x and y axes with possible values of -1 and 1, reset_flag).
 Reset flag indicates whether the game over state happened in given sequence item.
 
 # What is done by neural networks and what is done by deterministic code
-- Performed by neural networks
+- Performed by neural networks:
     - Game board rendering
     - Ball movement, collision detection with paddles and bouces off the horizontal edges
-- Performed by deterministic code
+- Performed by deterministic code:
     - Paddle "AI" in follow mode (Y axis movement to match ball Y coord). This is mostly to demonstrate synergy between determinisitc code and neural network "simulation". Neural network could be also trained for this, but would be very simplistic.
-    - Input handling
-    - Game over detection, score counting, random positioning
+    - User input handling
+    - Game over state detection, score counting, random reset positioning
     - GUI around the game board
-    - Neural network inference itself of course
+    - Neural network inference itself
 
 # On implementation of game used to generate the dataset
 
-In order to get the training data, I have written a Pong game clone by using PyGame. This game can be used for generating both renderer network dataset and physics simulation dataset.
-The game implementation also need to have reliable collision detection algorithm, in order for out dataset and then neural network later to manifest correct collision detection behavior too.
-After iterating on multiple approaches, I used the approach from [https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/](https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/) which I have adapted in `rect_circle_collision_clamp()` in `math2d.py
+In order to get the training data, I have written a Pong game clone by using PyGame. 
+
+This game can be used for generating both renderer network and physics simulation training datasets.
+
+The game implementation also needs to have reliable collision detection algorithm, in order for our dataset and then the eural network to manifest correct collision detection behavior.
+After iterating on multiple approaches, I used the algorithm described in [https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/](https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/) which I have adapted in `rect_circle_collision_clamp()` in `math2d.py`.
 
 # Dataset, data formats, normalization
 
 | Type | Recommended number of samples | Data size in MB for recommended amount of samples  | Notes | How to generate |
 | --- | --- | --- | --- | --- |
-| Renderer (pix) - grad | 2M | ~1.8 GB compressed (xz, image data already pre-compressed with PNG compression) |  Grad - color with gradient as a background, colored paddles and ball, normal positions | DS Gen->Sample Pix - Gradient or `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>` |
-| Renderer (pix) - grad near edges | 500k |  ~ 470MB compressed (xz archive, image data already pre-compressed with PNG compression) | Grad near edges - color with gradient as a background, colored paddles and ball, samples where paddles and ball are near screen edges, which are normally undersampled | DS Gen->Sample Pix - Gradient near edges or `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`|
-| Ball physics + collision detection + bounces | 8M | 31MB compressed (xz) | | DS Gen ->Sample ball physics or `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>` |
+| Renderer (pix) - grad | 2M | ~1.8 GB compressed (xz, image data already pre-compressed with PNG compression) |  Grad - color with gradient as a background, colored paddles and ball, normal positions | `DS Gen->Sample Pix - Gradient` launch item or `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>` |
+| Renderer (pix) - grad near edges | 500k |  ~ 470 MB compressed (xz archive, image data already pre-compressed with PNG compression) | Grad near edges - color with gradient as a background, colored paddles and ball, samples where paddles and ball are near screen edges, which are normally undersampled | `DS Gen->Sample Pix - Gradient near edges` launch item or `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`|
+| Ball physics + collision detection + bounces | 8M | 31 MB compressed (xz) | | `DS Gen ->Sample ball physics` launch item or `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>` |
 
 Dataset columns are normalized before training. Position values are divided by `max_position`, which is stored in `metadata.json`.
 In ground truth state, positions are in the range 0-400, they get normalized by dividing by `max_position`, which equals to 400, resulting in values between 0-1.
@@ -287,6 +297,12 @@ Please note that major part of the development was done in my internal monorepo 
 # Visual parity with original game
 - I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
 - Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
+
+# Reproducibility
+- After doing the final training runs I was satisfied with, I used the latest version of the codebase to reproduce all the results again, ensuring that the results were not a fluke or one off event.
+- I have regenerated both renderer and phys training datasets again.
+- I have retrained neural networks again.
+- Behaviors and results after retraining is largely the same as original results, except for slightly noisier edge cases in renderer in repro dataset (described above).
 
 # Libraries used
 - For dataset generation: `PyGame`
