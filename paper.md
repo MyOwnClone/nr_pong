@@ -31,10 +31,12 @@ This is what I used initially for the renderer, however, one aspect of the appro
 DC GAN achitecture was introduced in the paper: UNSUPERVISED REPRESENTATION LEARNING WITH DEEP CONVOLUTIONAL GENERATIVE ADVERSARIAL NETWORKS https://arxiv.org/pdf/1511.06434
 
 ## RNNs, GRUs and LSTMs
-Recurrent Neural Networks work with internal state, where on subsequent inference steps, previous internal state is passed as one of the network inputs. This allows RNNs to model problems where a notion of chaning internal state - a memory - is useful. When RNN is applied on a input sequence, each item in the sequence is passed through the network while state of the network from previous sequence item is passed as additional input.
+Recurent neural networks keep a hidden state acting as a memory. On step t=1, a hidden state from step t=0 is passed to the network along the regular input. This allows RNNs to model problems where a notion of memory is useful. In our case, the memory provides a latent representation of past states of the game - e.g. past positions of ball and paddles. This representation is created by learnable transformation during training. When RNN is applied on a input sequence, each item in the sequence is passed through the network while hidden state of the network from previous sequence item is passed as additional input.
 RNNs can be used for regression and classification and also for time series prediction.
 
-GRU - Gated recurrent units improve upon the plain RNNs by having a gating mechanism controlled by learnable parameters, where the gating mechanism controls which of the input sequence data as passed to output, to the memory and how they interact. GRUs were introduced in [paper](https://arxiv.org/abs/1406.1078).
+RNNs can face some problems. For one, latest hidden state - a memory - could overwrite earlier memories, causing the network to remember just one past state. Therefore some memory management, weighing and gating is required. Other problem is that of learning. Since RNNs can process sequences, during a training a gradient needs to pass through unrolled version of RNN before weight updates. Unrolled version of RNN is basically each RNN layer repeated sequence_length times. This effectively makes the RNN a deeper network, which can introduce problems for passing of the gradient, leading to a problem called vanishing gradient. GRUs and LSTMs try to solve these problems.
+
+GRU - Gated recurrent units improve upon the plain RNNs by having a gating mechanism controlled by learnable parameters, where the gating mechanism controls which of the input sequence data as passed to output, to the memory and how they interact. This should help with the memory problem described above. GRUs were introduced in [paper](https://arxiv.org/abs/1406.1078).
 
 LSTM - Long Short Term Memory - improve upon plain RNNs by introducing more separate gates for controlling how the state and inputs are transformed into the next state, output and internal cell state. They allow the network to capture more of long term temporal relationships. LSTMs also partially solve vanishing gradient problem. LSTMs were introduces in Sepp Hochreiter; Jürgen Schmidhuber (1997). "Long short-term memory". Neural Computation: [Link to paper](https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory)
 
@@ -190,6 +192,10 @@ Of those three, AdamW converged fastest to the lowest loss.
 Decaying learning rate can be used as form of regularization. I used ReduceLROnPlateau LR scheduler, which keeps the LR constant as long as target metric (here, the test loss) goes down. If target metric plateaus (no longer goes down or even starts to increase), the LR scheduler decreases the learning rate by given factor.
 
 # On implementation of common_train and utility code
+`common_train` and utility functions add a thin layer on top of PyTorch, Pandas and WandB code adding a notion of custom training steps, hyperparameter storage, logging and some convenience behaviors. After completing first epoch, the system will print ETA on how long the whole training will take, computed based on timing for first epoch.
+Upon completing each epoch, an ETA for next epoch completion is printed. System also allows to enable audio cues on epoch completion, providing sound notification on epoch completion. Distinct sounds for cases when loss is goes down or up can also be enabled, adding the user another modality to oversee the training process without need of regularly checking training logs.
+Training checkpoints can also be send to weights and biases, together with loss metrics.
+All the logging is passed to both STDIN and log file in append mode.
 
 # On Python TkInter viewer
 
