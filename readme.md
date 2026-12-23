@@ -1,20 +1,20 @@
-# NrPong - arcade game as neural network
-## On implementing a pong game as python application, using it to get training dataset and then training two neural networks that replicate visuals and behaviors of the game, manually*
+# NrPong - an arcade game as neural network
+## On implementing the Pong game as a python application, using it to get a training dataset, then training two neural networks that replicate the visuals and behaviors of the game, manually*
 
-***"Manually"** -  means no coding agents or LLMs were involved in researching and making this project. One exception is occasional use of Google AI search and Duck Duck Go's AI summary. All the code is handmade, research, trial and errors were done by me personally. Note that this is also unrelated to all the recent AI game ports and clones. I made this project by first manually coding Pong game myself, then generating training data from it, then training the neural networks.
+***“Manually”** - means no coding agents or LLMs were involved in researching and making of this project. One exception is the occasional use of Google AI search and Duck Duck Go’s AI summary. All the code is hand written, the research, trial and errors were done by me personally. Note that this is also unrelated to all the recent AI game ports and clones. I made this project by first manually coding the Pong game myself, then generating training data from it and training the neural networks.
 
 # Read the paper:
 [Paper](https://myownclone.github.io/nr_pong/paper.html)
 
-# Play in browser:
+# Play it in browser:
 [https://myownclone.github.io/nr_pong_webviewer/](https://myownclone.github.io/nr_pong_webviewer/)
 
 # Images 
-How does the emulated pong look in inference desktop app using PyTorch and Tkinter:
+What the emulated Pong looks like in the inference desktop app using PyTorch and Tkinter:
 
 ![inference model screenshot](docs/readme/tkinter-pytorch.png) ![inference model gif](docs/readme/desktop-inference.gif)
 
-Same neural network pong exported as ONNX running in browser:
+The same neural network Pong exported as ONNX running in a browser:
 
 ![web viewer](docs/readme/web-onnx.png) ![web onnx inference gif](docs/readme/onnx-inference.gif)
 
@@ -34,14 +34,14 @@ The actual comparison of the Python game vs the neural network implementation is
 - Leaving optimisations for possible future research, possible directions discussed in paper linked above.
 
 # !!!VSCode users!!!
-**Note that VSCode does not like too many files in project directories, in which case Python, Markdown and other extensions get stuck and e.g. Python debugger won't start.**
+**Note that VSCode does not like too many files in project folders, in which case Python, Markdown and other extensions get stuck and e.g. Python debugger won’t start.**
 
 **Therefore I recommend storing the dataset OUTSIDE of the project folder.**
 
 # Requirements
 
 - Git
-- Python 3.13 
+- Python 3.13
     - For dataset generation: 3.13.12 recommended so you get pygame with png export
 - Inference tested on Mac, Linux (Ubuntu 26.4), Windows.
 - Training tested on Linux (Ubuntu 26.4) and Mac. For faster training, dedicated GPU is recommended.
@@ -65,7 +65,7 @@ The actual comparison of the Python game vs the neural network implementation is
 ## Dependencies for training and inference - use `create_train_infer_venv.sh`
 1. Set permissions for shell script `chmod u+x create_train_infer_venv.sh`
 2. Run the script `./create_train_infer_venv.sh`
-    - If you get error message saying: `If this fails your Python may not be configured for Tk`, see [https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk](https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk) and use recommended solution for your Linux distribution. TLDR is: use `sudo apt-get install python-tk python3-tk tk-dev` for Debian based distros and `sudo pacman -S tk` for Arch based ones.
+    - If you get error message saying: `If this fails your Python may not be configured for Tk`, see [https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk](https://stackoverflow.com/questions/5459444/tkinter-python-may-not-be-configured-for-tk) and use recommended solution for your Linux distribution. TL;DR is: use `sudo apt-get install python-tk python3-tk tk-dev` for Debian based distros and `sudo pacman -S tk` for Arch based ones.
 3. You should see "Train and infer dependency instalation succeded, test passed". Otherwise check the error messages.
 
 
@@ -80,11 +80,11 @@ The actual comparison of the Python game vs the neural network implementation is
     - Run the preparation script which creates necessary datasets folders for you, you need to pass your prefered dataset location path to it:
     - `./create_dataset_folders.sh <your-preferred-dataset-folder>`
         - Example: `./create_dataset_folders.sh ~/datasets/`
-        - Script will list the folders that will get created and will wait for confirmation (make sure the target folders do not exist already to prevent overwriting your data)
-        - Press "y" to confirm
-        - Script will create ds folder and will print commands that you can use for dataset generation (steps 1-3).
-    - If you wanna use VSCode launch items, make sure to select `.ds-gen-venv` as interpreter.
-    - Activate the ds-gen venv: `source .ds-gen-venv/bin/activate`
+        - The script will list the folders that will get created and will wait for confirmation (make sure the target folders do not exist already to prevent overwriting your data)
+        - Press “y” to confirm
+        - The script will create ds folder and will print commands that you can use for dataset generation (steps 1-3).
+    - If you wanna use VSCode launch items, make sure to select `.ds-gen-venv` as Python interpreter.
+    - Activate the `ds-gen` venv: `source .ds-gen-venv/bin/activate`
 1. Generate color images in normal mode:
     - Bash `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --gradient --dataset_export_path=~/datasets/nr_pong/`
     - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
@@ -93,34 +93,34 @@ The actual comparison of the Python game vs the neural network implementation is
     - Bash `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --gradient-edge --dataset_export_path=~/datasets/nr_pong/`
     - Or use VSCode launch item: `DS Gen -> Sample Pix - Gradient Near Edges`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
     - Wait till the app generates at least 500k samples.
-3. Run ball physics and collision detection samples
+3. Run ball physics and collision detection sample generation
     - Bash `python3 dsgen/dsgen.py --phys --dataset_export_path=<ds-folder>`, for example: `python3 dsgen/dsgen.py --phys --dataset_export_path=~/datasets/nr_pong/`
     - Or use VSCode launch item: `DS Gen -> Sample ball physics`. You need to edit respective config in `.vscode/launch.json` and add `--dataset_export_path=<dataset_folder>`
     - Generate at least 8M samples.
 
 ### Troubleshooting
 - If you get the following error: `NotImplementedError: saving images of extended format is not available`:
-    - Call the `dsgen` with one additional argument `--alternative-png-support`. This will be presumably slower than default pass so use only if you must.
+    - Call the `dsgen` with one additional argument `--alternative-png-support`. This will be presumably slower than default code path so use only if have to.
 
 ## Optional - Training
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
-    - bash: `source .train-infer-venv/bin/activate`
-1. Either generate datasets yourself or download it, see links above. 
+    - Activate the venv: bash: `source .train-infer-venv/bin/activate`
+1. Either generate datasets yourself or download them, see links below. 
 2. Use the `pix/train_pix_color_grad.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks.
     - Adjust `dataset_path` and `edge_dataset_path` hyperparams paths first 
-    - Make them point to the folders which contains `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders, 
+    - Make them point to the folders which contain `samples.csv`, `header.csv` and `metadata.json` and `screenshots` subfolders
     - `dataset_path` is for `randomized_grad` samples - generated with `--gradient argument`
-    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument,
+    - `edge_dataset_path` is for `randomized_near_edges_grad` samples, generated with `--gradient-edge` argument
     - Then run all cells, this will train renderer model. When prompted, use the `.train-infer-venv` kernel.
-    - This took 2d 18h on RTX5090. Reaching test_loss 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
-    - For reference, see WandB link for the training run: [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/runs/n3lf2pr0?nw=nwusertomasvymazal)
+    - This took 2d 18h on RTX5090. Reaching `test_loss` 0.00542, by using batch size of 8, hypeparameters set in the notebook and recommended DS size. Larger batch size lead to higher loss and did not improve training time substantially. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - For reference, see WandB link for the training run: [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j)
 3. Use the `phys/train_physics.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks.
-    - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` ), 
+    - Adjust the `dataset_path` paths hyperparam first (make it point to the folder which contains `samples.csv`, `header.csv` and `metadata.json` )
     - Then run all cells, this will train the physics model. When prompted, use the `.train-infer-venv` kernel. 
-    - This took 1d 3h on RTX5090, 130 epochs, to test_loss 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
+    - This took 1d 3h on RTX5090, 130 epochs, reaching `test_loss` 0.000568, by using batch size 8192, hypeparameters set in the notebook and recommended DS size. This seems very long and sample efficiency is not great, leaving optimisation for possible future research.
     - If you get CUDA OOM (out of memory errors), reduce the batch size so sample set fits into your GPU memory.
-    - For reference, see WandB link for the training run: [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal)
+    - For reference, see WandB link for the training run: [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ?accessToken=b1q56uzlm3fgg4tkcxuo00s7s9qlimxh6wgk4n78asfvofe3u55ycq852p1mnng2](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ?accessToken=b1q56uzlm3fgg4tkcxuo00s7s9qlimxh6wgk4n78asfvofe3u55ycq852p1mnng2)
 
 ## Inference - running the game as neural network
 
@@ -144,17 +144,18 @@ The actual comparison of the Python game vs the neural network implementation is
 0. Preparation
     - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
     - bash: `source .train-infer-venv/bin/activate`
-1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks. When prompted, use the `.train-infer-venv` kernel. to convert your rendering and phys model checkpoints to ONNX models. Provide path to your trained models converted by using `checkpoint2model`. Copy the ONNX files to the webviewer subfolder.
+1. [If you trained your models] Run `nr_pong/onnx_export.ipynb` notebook, open it in VSCode or other IDE supporting jupyter notebooks. When prompted, use the `.train-infer-venv` kernel. to convert your rendering and phys models to ONNX format. Provide path to your trained models converted by using `checkpoint2model`. Copy the ONNX files to the webviewer subfolder.
 2. Use `cd webviewer` to switch to the webviewer folder.
 2. Run `python3 -m http.server` so `index.html`, onnx files and others are served in a way that browser can access them.
 3. Open http://0.0.0.0:8000/index.html in your browser browser.
 
 # Dataset downloads
 Both datasets can be generated by users (see [How to run and replicate](#How-to-run-and-replicate)) or downloaded below.
+
 !!!Place the datasets outside this repository otherwise VSCode may hang!!!
 
 ## Pix
-Providing two versions of datasets generated with different versions of this codebase. Older dataset produces slightly less noise producing renderer models when ball approaches image boundaries. This can be either due to bug later introduces to this codebase or just due to the randomness involved in dataset generation.
+Providing two versions of datasets generated with different versions of this codebase. Older dataset produces slightly less noise producing renderer models when the ball approaches image boundaries. This can be either due to a bug later introduced to this codebase or just due to the randomness involved in the dataset generation.
 - older - RECOMMENDED: less edge case noise produced by resulting model - use `dataset_fractions=[1, 0.5]`
     - [https://www.icloud.com/iclouddrive/0454rKa5FWCdpLcOiLGRf7fGg#nr-pong-pix-dataset-21-7-2026.tar](https://www.icloud.com/iclouddrive/0454rKa5FWCdpLcOiLGRf7fGg#nr-pong-pix-dataset-21-7-2026.tar)
     - 2M normal image samples, 1M edge case image samples (but only half is used in training)
@@ -168,14 +169,14 @@ Providing two versions of datasets generated with different versions of this cod
 # Project structure
 - `dataset` - `pix` - rendering dataset, `phys` - ball physics dataset
 - `experiments` - various short experiment jupyter notebooks
-- `dsgen` - subproject which is used to generate training datasets both for rendering and physics. It is essentially an implementation of Pong game in PyGame, which serves as precursor for neural network pong. Neural network pong is trained based on data sampled from this game.
+- `dsgen` - subproject which is used to generate training datasets both for rendering and physics. It is essentially an implementation of Pong in PyGame, which serves as precursor for neural network pong. Neural network pong is trained based on the data sampled from this game.
 - `models` - contains trained models
 - `phys` - training code, jupyter notebooks and supporting code for training the physics model
 - `pix` - training code, jupyter notebooks and supporting code for training the renderer model
-- `viewer` - subproject that contains application that runs locally on user's computer allowing them to play/observe the game. It runs the renderer and physics neural networks in inference mode.
-- `webviewer` - subproject that contains web application that can run in user's browser allowing them to play/observe the game. It runs the renderer and physics neural networks in inference mode. Both models need to be exported to ONNX to support this. The webviewer application itself is written in pure JS and uses ONNX runtime as only dependency. No NodeJS needed.
+- `viewer` - subproject that contains application that runs locally on user’s computer allowing them to play/observe the game. It runs the renderer and physics neural networks in inference mode.
+- `webviewer` - a subproject that contains a web application that can run in a web browser, allowing to play/observe the game. It runs the renderer and physics neural networks in inference mode. Both models need to be exported to ONNX to support this. The webviewer application itself is written in pure JS and uses ONNX runtime as the only dependency. No NodeJS needed.
 - `common_train.py` and `common_utils.py` - thin layer built on top of PyTorch, matplotlib, Pillow and Weights and biases, used for training, features:
-    - time estimations for when next epoch is completed, and how much time the whole training will take (based on timing for 1st epoch)
+    - time estimations for when the next epoch is completed, and how much time the whole training will take (based on timing for 1st epoch)
     - WandB integration
     - smart naming of checkpoints and WandB runs based on selected hyperparameters
     - audio notifications upon epoch completion, distinct sounds for lower loss than previous (success sound) and greater loss than previous (failure sound)
@@ -187,7 +188,7 @@ Providing two versions of datasets generated with different versions of this cod
 - `ds_viewer.py` - helper tool which allows user to browse physics dataset samples
 - `math2d.py` - collision detection that is used in the `game` subproject, which is used for generating training dataset. Also used in viewer.py when user sets deterministic simulation mode instead of neural network sim.
 - `metadata.json` - instead of repeating constant column/values (e.g. maximal position value used for de/normalisation) in each row of the dataset, these can be extracted to the `metadata.json` file and later injected to the Dataset classes.
-- `.mp3 files` - used as notification when training epoch completes (similar to Google Collab notifications). There are distinct sounds for loss going lower and higher.
+- `.mp3 files` - used as notifications when training epoch completes (similar to Google Collab notifications). There are distinct sounds for loss going lower and higher.
 
 # AI usage statement
 - No coding AI/LLM or AI agent was used in making this project.

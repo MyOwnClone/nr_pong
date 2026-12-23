@@ -313,11 +313,11 @@ All the logging is passed to both `stdout` and log file in append mode.
 - Higher resolution image outputs: in theory, this would just require larger neural network (more layers, more parameters) + longer time to train
 
 # Development workflow
-Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it's completion.
+Please note that major part of the development was done in my internal monorepo and I have only moved this project to its own dedicated repo when the project neared it’s completion.
 
 # Visual parity with original game
-- I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
-- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in `viewer.py`.
+- I am aware that the rendering does not look like the original game of Pong, which was Black and White. This is intentional to use colours and gradients in the background to make it look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first).
+- Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is omitted intentionally. Score rendering can be done by the viewer application and is in fact implemented in `viewer.py`.
 
 # Reproducibility
 - After doing the final training runs I was satisfied with, I used the latest version of the codebase to reproduce all the results again, ensuring that the results were not a fluke or one off event.
