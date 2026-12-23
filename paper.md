@@ -31,15 +31,17 @@ The approach goes like this:
 
 # Prior work
 
-## World Models paper: Recurrent World Models Facilitate Policy Evolution: https://worldmodels.github.io/
+## World Models paper: Recurrent World Models Facilitate Policy Evolution
+[https://worldmodels.github.io/](https://worldmodels.github.io/)
 Served as conceptual inspiration and proof of concept that something similar can be achieved.
 
 ## DCGAN inspiration
-https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html
+[https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html](https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html)
 The idea of using noise vector as input and then upscaling it to larger 2d spatial dimensions originates from here.
-This is what I used initially for the renderer, however, one aspect of the approach was unsatisfactory: ConvTransposed2D led to grid-like artifacts, so after trial and error and web research, I resorted to use Conv layers and PixelShuffler layer. See later sections TODO.
+The GAN aspect of this paper is not used in the nr_pong project.
+This is what I used initially for the renderer, however, one aspect of the approach was unsatisfactory: ConvTransposed2D led to grid-like artifacts, so after trial and error and web research, I resorted to use Conv layers and PixelShuffler layer. See later sections.
 
-DC GAN achitecture was introduced in the paper: UNSUPERVISED REPRESENTATION LEARNING WITH DEEP CONVOLUTIONAL GENERATIVE ADVERSARIAL NETWORKS https://arxiv.org/pdf/1511.06434
+DC GAN achitecture was introduced in the paper: Unsupervised representation learning with Deep Convolutional Generative Adversarial Networks [https://arxiv.org/pdf/1511.06434](https://arxiv.org/pdf/1511.06434)
 
 ## Pixynapse project
 I also tried to implement DC GAN like architecture once in the past in anoterh pet project of mine - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
@@ -53,7 +55,7 @@ RNNs can be used for regression and classification and also for time series pred
 
 RNNs can face some problems. For one, latest hidden state - a memory - could overwrite earlier memories, causing the network to remember just one past state. Therefore some memory management, weighing and gating is required. Other problem is that of learning. Since RNNs can process sequences, during a training a gradient needs to pass through unrolled version of RNN before weight updates. Unrolled version of RNN is basically each RNN layer repeated sequence_length times. This effectively makes the RNN a deeper network, which can introduce problems for passing of the gradient, leading to a problem called vanishing gradient. GRUs and LSTMs try to solve these problems.
 
-RNN image taken from wikipedia (https://en.wikipedia.org/wiki/Recurrent_neural_network), showing compressed RNN cell and temporally unfolded version (when processing sequence of N items):
+RNN image taken from wikipedia [https://en.wikipedia.org/wiki/Recurrent_neural_network](https://en.wikipedia.org/wiki/Recurrent_neural_network), showing compressed RNN cell and temporally unfolded version (when processing sequence of N items):
 
 ![RNN image from wikipedia](docs/paper/rnn-image.png)
 
@@ -61,7 +63,7 @@ GRU - Gated recurrent units improve upon the plain RNNs by having a gating mecha
 
 LSTM - Long Short Term Memory - improve upon plain RNNs by introducing more separate gates for controlling how the state and inputs are transformed into the next state, output and internal cell state. They allow the network to capture more of long term temporal relationships. LSTMs also partially solve vanishing gradient problem. LSTMs were introduces in Sepp Hochreiter; Jürgen Schmidhuber (1997). "Long short-term memory". Neural Computation: [Link to paper](https://www.researchgate.net/publication/13853244_Long_Short-Term_Memory)
 
-Structure of LSTM cell (wikipedia: https://en.wikipedia.org/wiki/Long_short-term_memory)
+Structure of LSTM cell (wikipedia: [https://en.wikipedia.org/wiki/Long_short-term_memory](https://en.wikipedia.org/wiki/Long_short-term_memory))
 ![LSTM cell image from wikipedia](docs/paper/lstm-cell.png)
 
 Various tutorials on https://docs.pytorch.org/tutorials show proper usage of recurrent neural networks, I used them during the research phase to familiarize myself with the Recurrent Neural Network architectures, including plain RNN, GRUs and LSTMs. When applying to the NrPong project, LSTM proved to have best performance (lowest loss).
@@ -85,7 +87,7 @@ Reset flag indicates whether the game over state happened in given sequence item
 
 In order to get the training data, I have written a Pong game clone by using PyGame. This game can be used for generating both renderer network dataset and physics simulation dataset.
 The game implementation also need to have reliable collision detection algorithm, in order for out dataset and then neural network later to manifest correct collision detection behavior too.
-After iterating on multiple approaches, I used the approach from https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/ which I have adapted in `rect_circle_collision_clamp()` in `math2d.py
+After iterating on multiple approaches, I used the approach from [https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/](https://www.geeksforgeeks.org/dsa/check-if-any-point-overlaps-the-given-circle-and-rectangle/) which I have adapted in `rect_circle_collision_clamp()` in `math2d.py
 
 # Dataset, data formats, normalization
 
@@ -103,10 +105,23 @@ Directions can be of values 1 or -1 on each axis. They are normalized by first m
 
 ## Neural network architectures
 
-| Model |  Parameter count   | Size (MBs) |  Layers   | Details | hyperparameters |
-| --- | --- | --- | --- | --- | --- |
-| Renderer (pix), PixelShuffler_64 | 4 739 427 | 19MB (32b float precision) | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 | Batch size: 8, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 40 epochs  |
-| Physics (phys), LSTMLinBNBidir | 932 635 | 3MB (32b float precision)  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) | Batch size: 8192, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 130 epochs |
+| Model |  Parameter count   | Size (MBs) |  Layers   | Details | hyperparameters | WandB report link |
+| --- | --- | --- | --- | --- | --- | --- |
+| Renderer (pix), PixelShuffler_64 | 4 739 427 | 19MB (32b float precision) | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 | Batch size: 8, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 40 epochs  | [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j) |
+| Physics (phys), LSTMLinBNBidir | 932 635 | 3MB (32b float precision)  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) | Batch size: 8192, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 130 epochs | [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ?accessToken=b1q56uzlm3fgg4tkcxuo00s7s9qlimxh6wgk4n78asfvofe3u55ycq852p1mnng2](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ?accessToken=b1q56uzlm3fgg4tkcxuo00s7s9qlimxh6wgk4n78asfvofe3u55ycq852p1mnng2) |
+
+## Training charts
+
+`Pix` renderer model final training run loss and learning rate plots (using WandB reporting feature):
+
+![alt text](docs/paper/pix-loss-plots.png)
+[https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j)
+
+`Phys` model final training run loss and learning rate plots:
+
+![alt text](docs/paper/phys-loss-plots.png)
+
+[https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ)
 
 # Rendering model - `pix`
 - Takes ball and paddle positions as input vector and produces 2D matrix of 3 channel pixel values (RGB). Output resolution is 64x64 pixels.
@@ -272,6 +287,12 @@ Please note that major part of the development was done in my internal monorepo 
 # Visual parity with original game
 - I am aware that the rendering does not look like the original game of Pong, which was Black and white. This is intentional to use colors and gradient in the background to make the look more attractive. There is also an option to train a black and white renderer (if you generate black and white training dataset first). 
 - Original Pong also had different sized elements, divider line in the middle and score rendering. Divider line is ommited intentionally. Score rendering can be done by viewer application and is in fact implemented in viewer.py.
+
+# Libraries used
+- For dataset generation: `PyGame`
+- For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`), `torchmetrics` (for SSIM loss used in renderer training)
+- For inference: `Tkinter`
+- For browser inference: `ONNX Runtime - ORT`
 
 # References
 

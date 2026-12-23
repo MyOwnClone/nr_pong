@@ -10,3 +10,9 @@ It works.
 Also, neural networks are orders of magnitude larger than plain Python implementation and require long training and large datasets.
 
 All research and development was done manually, without any coding LLMs/agents.
+
+Github: [https://github.com/MyOwnClone/nr_pong](https://github.com/MyOwnClone/nr_pong)
+
+Playable game as neural network: [https://myownclone.github.io/nr_pong_webviewer/](https://myownclone.github.io/nr_pong_webviewer/)
+
+Paper: [https://myownclone.github.io/nr_pong/paper.html](https://myownclone.github.io/nr_pong/paper.html)
