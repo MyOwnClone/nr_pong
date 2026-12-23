@@ -33,7 +33,7 @@ This is what I used initially for the renderer, however, one aspect of the appro
 DC GAN achitecture was introduced in the paper: UNSUPERVISED REPRESENTATION LEARNING WITH DEEP CONVOLUTIONAL GENERATIVE ADVERSARIAL NETWORKS https://arxiv.org/pdf/1511.06434
 
 ## Pixynapse project
-I also tried to implement DC GAN like architecture once in the past in a private project - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
+I also tried to implement DC GAN like architecture once in the past in anoterh pet project of mine - `Pixynapse`. This project used Unity game engine and 3d model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to 2d image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artifacts mentioned elsewhere in this article.
 
 ![alt text](docs/paper/pixynapse.jpg)
 ![alt text](docs/paper/pixynapse.gif)
