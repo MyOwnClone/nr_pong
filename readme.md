@@ -1,15 +1,15 @@
 # NrPong - arcade game as neural network
-## On implementing a pong game as python application, using it to get training dataset, then training two neural networks that replicate visuals and behaviors of the game, manually*
+## On implementing a pong game as python application, using it to get training dataset and then training two neural networks that replicate visuals and behaviors of the game, manually*
 
 ***"Manually"** -  means no coding agents or LLMs were involved in researching and making this project. One exception is occasional use of Google AI search and Duck Duck Go's AI summary. All the code is handmade, research, trial and errors were done by me personally. Note that this is also unrelated to all the recent AI game ports and clones. I made this project by first manually coding Pong game myself, then generating training data from it, then training the neural networks.
 
-## Read the paper:
+# Read the paper:
 [Paper](https://myownclone.github.io/nr_pong/paper.html)
 
-## Play in browser:
+# Play in browser:
 [https://myownclone.github.io/nr_pong_webviewer/](https://myownclone.github.io/nr_pong_webviewer/)
 
-## Images 
+# Images 
 How does the emulated pong look in inference desktop app using PyTorch and Tkinter:
 
 ![inference model screenshot](docs/readme/tkinter-pytorch.png) ![inference model gif](docs/readme/desktop-inference.gif)
@@ -19,14 +19,19 @@ Same neural network pong exported as ONNX running in browser:
 ![web viewer](docs/readme/web-onnx.png) ![web onnx inference gif](docs/readme/onnx-inference.gif)
 
 # What the project entails?
-This project shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
-It shows this emulation process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
-Users can observe the "template" PyGame's code, generate training dataset using that template game, train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. This project also shows how to export the neural nets to ONNX format and how they can be presented to the user in browser, allowing them to play the game
+- Shows what it takes to emulate the visuals and behavior of classic arcade game in neural network substrate.
 
-# Game vs Neural network
-The actual comparison of the Python game vs the neural network implementation are heavily unfavorable towards neural net implementation: Python code is around 40kB, neural networks implementing similar functionality have around 23MBs. That is multiple OOM larger on just a storage metrics, but the neural network implementation also needs more compute and memory.
-Final training runs (after many trials and errors) took 2 days 18s for renderer model and 1d 3h for physics model on RTX5090, again very long for times for a very simple game. Manually implementing the pong game (which I did to get training dataset samples) took me less than 1 hour of manual Python coding. This is very unfavorable comparison, for neural network approach. 
-Leaving optimisations for possible future research.
+- "Emulation" process end to end, from writing the deterministic version of the game to generate training dataset, to training the AI models, to running them in inference mode in place of the "real" game.
+
+- Users can read and experiment with the "template" PyGame's code, generate training dataset using that template game, train the models using provided PyTorch code and then run those models to emulate the behavior of the original game using the provided inference code and desktop UI application. 
+
+- Includes codebase allowing export of the neural nets to ONNX format and how they can be presented to the user in browser in a playable form.
+
+# Game vs Neural network - quick comparison
+The actual comparison of the Python game vs the neural network implementation is heavily unfavorable towards neural net implementation: 
+- Python code is around 40kB, neural networks implementing similar functionality have around 23MBs. That is multiple OOM larger on just a storage metrics, but the neural network implementation also needs more compute and memory.
+- Final training runs (after many trials and errors) took 2 days 18s for renderer model and 1d 3h for physics model on RTX5090, again very long for times for a very simple game. Manually implementing the pong game (which I did to get training dataset samples) took me less than 1 hour of manual Python coding. This is very unfavorable comparison, for neural network approach. 
+- Leaving optimisations for possible future research, possible directions discussed in paper linked above.
 
 # !!!VSCode users!!!
 **Note that VSCode does not like too many files in project directories, in which case Python, Markdown and other extensions get stuck and e.g. Python debugger won't start.**
@@ -95,7 +100,7 @@ Leaving optimisations for possible future research.
 
 ### Troubleshooting
 - If you get the following error: `NotImplementedError: saving images of extended format is not available`:
-    - call the `dsgen` with one additional argument `--alternative-png-support`. This will be presumably slower than default pass so use only if you must.
+    - Call the `dsgen` with one additional argument `--alternative-png-support`. This will be presumably slower than default pass so use only if you must.
 
 ## Optional - Training
 0. Preparation
@@ -117,7 +122,13 @@ Leaving optimisations for possible future research.
     - If you get CUDA OOM (out of memory errors), reduce the batch size so sample set fits into your GPU memory.
     - For reference, see WandB link for the training run: [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/runs/x7mwzra7/overview?nw=nwusertomasvymazal)
 
-## Inference
+## Inference - running the game as neural network
+
+### Run the game - Inference in desktop UI app
+0. Preparation
+    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
+    - bash: `source .train-infer-venv/bin/activate`
+1. Run `python3 viewer/viewer.py` or VSCode launch item: "Viewer"
 
 ### Run the game - if you trained your models
 0. Preparation
@@ -128,12 +139,6 @@ Leaving optimisations for possible future research.
     - Note the model paths after conversion.
 2. Change the `physics_model_name` and `rendering_model_name` in `viewer.py` to their trained model paths and filenames.
 3. Run `python3 viewer/viewer.py` or VSCode launch item: "Viewer"
-
-### Run the game - Inference in desktop UI app
-0. Preparation
-    - Make sure to follow [Dependencies for training and inference](#Dependencies-for-training-and-inference)
-    - bash: `source .train-infer-venv/bin/activate`
-1. Run `python3 viewer/viewer.py` or VSCode launch item: "Viewer"
 
 ### Run the game - Inference in browser
 0. Preparation

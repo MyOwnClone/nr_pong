@@ -3,27 +3,28 @@ Can a videogame be implemented as neural network? What would it take? Neural net
 
 We already see large generative video models and some promptable world models doing this, but how would we do this on much smaller scale for just one game and largely from scratch, just by using PyTorch and usual machine learning ecosystem libraries, without any pre-existing AI models?
 
-This project explores this topic.
+The project explores this topic.
 
 # Motivation - Why do this at all?
-It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of deterministic application.
+It took me less than an hour to code the PyGame version of the game Pong, which I have used to generate the training dataset. It took me tens of hours to research how to turn the dataset and the game into neural network and even more tens of hours to train the neural network models. This sounds like a collosal waste of time. But it wasn't, as I have gained deeper understanding of what it takes for the neural network to emulate a behavior of a deterministic application.
 This project therefore exists as:
-1. Technical curiosity a tech demo
+1. A technical curiosity,  a tech demo
 2. Research into turning deterministic videogames to stochastic deep learning models 
 3. Research into neural rendering 
-4. Research into time series modelling to simulate game physics using recurrent neural networks. 
-5. Shows how to do this all end-to-end - code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
+4. Research into time series modelling to simulate game physics using recurrent neural networks
+5. Shows how to do this all end-to-end - how to code the game in deterministic programming language, prepare dataset from it and train AI models to emulate that game.
 
 # Method
 
-The approach is twofold. We divide and conquer by separating a problem to that of rendering and physics simulation.
+The approach is twofold. We divide and conquer by separating a problem to that of rendering and that of physics simulation.
+
 Each would be handled by its own neural network and separate dataset, both sampled from the same prior, in this case handcrafted PyGame clone of the Pong game.
 
 The approach goes like this:
-1. Implement Pong game clone in PyGame
-2. Create dataset for renderer by capturing game state: mapping from (paddle positions, ball positions) -> screenshots.
+1. Implement a Pong game clone in PyGame
+2. Create dataset for renderer by capturing game state: mapping from` (paddle positions, ball positions) -> screenshots`.
 3. Train renderer neural network.
-4. Create dataset for "physics" simulation (ball movement, collision detection with paddles and bounces) by capturing sequences of state transitions.
+4. Create dataset for "physics" simulation, mapping from `list of past states (ball positions, direction, paddle positions, ball vs paddle collisions, bounces) -> next state`  by capturing sequences of state transitions.
 5. Train physics neural network.
 6. Implement a viewer - desktop app which runs both neural networks in inference mode, simulates the state transitions using the physics neural network and routes the current state + possible user inputs to the renderer network.
 7. Iterate many times over to find the right neural network architectures, do a feature engineering: find right features and targets/labels for neural networks, train them, test them in the viewer and repeat until we get satisfactory results.
@@ -91,7 +92,6 @@ After iterating on multiple approaches, I used the approach from [https://www.ge
 
 # Dataset, data formats, normalization
 
-
 | Type | Recommended number of samples | Data size in MB for recommended amount of samples  | Notes | How to generate |
 | --- | --- | --- | --- | --- |
 | Renderer (pix) - grad | 2M | ~1.8 GB compressed (xz, image data already pre-compressed with PNG compression) |  Grad - color with gradient as a background, colored paddles and ball, normal positions | DS Gen->Sample Pix - Gradient or `python3 dsgen/dsgen.py --gradient --dataset_export_path=<ds-folder>` |
@@ -103,14 +103,14 @@ In ground truth state, positions are in the range 0-400, they get normalized by 
 Directions can be of values 1 or -1 on each axis. They are normalized by first moving into 0-2 range and then dividing by 2.
 "Boolean" flags are converted into floats. During inference, they are thresholded.
 
-## Neural network architectures
+# Neural network architectures
 
 | Model |  Parameter count   | Size (MBs) |  Layers   | Details | hyperparameters | WandB report link |
 | --- | --- | --- | --- | --- | --- | --- |
 | Renderer (pix), PixelShuffler_64 | 4 739 427 | 19MB (32b float precision) | 3x (Conv2D->PixelShuffler->BatchNorm2D->ReLU) Conv2D + TanH | Hidden channels: 96 | Batch size: 8, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 40 epochs  | [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-pix/reports/Nr-pong-pix-renderer-model-training-report--VmlldzoxODQ3MDU3Ng?accessToken=qs6n384zdcc591b8zls0sf6uw63w4n7t0bajti7onmxdd4kkvwp58n1rakdmvh9j) |
 | Physics (phys), LSTMLinBNBidir | 932 635 | 3MB (32b float precision)  | LSTM->BatchNorm1D->TanH->Linear | LSTM (bidirectional, 3 layers, 128 hidden dimensions) | Batch size: 8192, initial learning rate: 1e-3, Reduce LR on plateau LR schedule, AdamW optimizer, 130 epochs | [https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ?accessToken=b1q56uzlm3fgg4tkcxuo00s7s9qlimxh6wgk4n78asfvofe3u55ycq852p1mnng2](https://forge.coreweave.com/wandb/tomas-vymazal-org/nr-pong-physics/reports/Nr-Pong-phys-model--VmlldzoxODQ3MDU4MQ?accessToken=b1q56uzlm3fgg4tkcxuo00s7s9qlimxh6wgk4n78asfvofe3u55ycq852p1mnng2) |
 
-## Training charts
+# Training charts
 
 `Pix` renderer model final training run loss and learning rate plots (using WandB reporting feature):
 
