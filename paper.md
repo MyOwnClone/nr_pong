@@ -28,7 +28,7 @@ The approach goes like this:
 1. Implement the Pong clone in PyGame
 2. Create the dataset for renderer by capturing game state: mapping from `(paddle positions, ball positions) -> screenshots`.
 3. Train the renderer neural network.
-4. Create the dataset for "physics" simulation, mapping from `list of past states (ball positions, direction, paddle positions, ball vs paddle collisions, bounces) -> next state`  by capturing sequences of state transitions.
+4. Create the dataset for "physics" simulation, mapping from `list of past states (ball positions, direction, paddle positions, ball vs paddle collisions, bounces) -> next state` by capturing sequences of state transitions.
 5. Train the physics neural network.
 6. Implement a viewer - a desktop app which runs both neural networks in inference mode, simulates the state transitions using the physics neural network and routes the current state + possible user inputs to the renderer network.
 7. Iterate many times over to find the right neural network architectures, do a feature engineering: find the right features and targets/labels for neural networks, train them, test them in the viewer and repeat until we get satisfactory results.
@@ -68,7 +68,7 @@ DCGAN achitecture was introduced in the paper: Unsupervised representation learn
 [https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html](https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html)
 
 ## Pixynapse project
-I also tried to implement DC GAN like architecture once in the past in another pet project of mine - `Pixynapse`. This project used Unity game engine and a 3D model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to a 2D image. Resulting neural network was also able to render shadows, althrough it sometimes manifested similar checkerboard artefacts mentioned elsewhere in this article.
+I also tried to implement DC GAN like architecture once in the past in another pet project of mine - `Pixynapse`. This project used Unity game engine and a 3D model of Lara Croft for generating the training dataset and then I trained a neural network similar to DCGAN architecture which took the scene description as an input (character position and rotation) and "upscaled" that input feature vector through many learned deconvolution layers to a 2D image. Resulting neural network was also able to render shadows, although it sometimes manifested similar checkerboard artefacts mentioned elsewhere in this article.
 
 You can see a screenshot and a video from the Pixynapse project below:
 
