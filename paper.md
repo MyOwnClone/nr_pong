@@ -237,6 +237,8 @@ Most of the misbehaviors are largely solved, although some of them still appear 
 
 ![after reset spiral](docs/paper/after-reset-spiral.png)
 
+- Not entirely linear ball movement. This is still visible when the "render trajectory" option is enabled, however to much lesser degreee than before applying various mitigations to this problem.
+
 - Collisions were sometimes misdetected and ball passed through the paddle. This was largely solved and does not happen anymore.
 
 - After bouncing off the paddle, the ball can end up spiraling before going to proper linear movement again. Mostly solved.
@@ -348,6 +350,27 @@ Please note that major part of the development was done in my internal monorepo 
 - For training: `PyTorch, matplotlib, scipy, WandB, Pandas, Pillow, playsounds3` (for epoch completeness notifications) + my custom wrapper around all of this (`common_train`), `torchmetrics` (for SSIM loss used in renderer training)
 - For inference: `Tkinter`
 - For browser inference: `ONNX Runtime - ORT`
+
+# Contribution
+Together with the accompanying Github repository, this article shows how to "convert" a determinisic arcade videogame to a neural network computational substrate, including dataset generation using custom made game clone, training neural networks and then running them in inference mode to "emulate" the ground truth game.
+Various problems are described together with solutions to them, including rendering artifacts, simulation stability misbehaviors and more. Solutions are provided and alternative approaches described, together with some dead ends.
+
+# Discussion and conclusion
+The goal of this project was to convert an arcade videogame from deterministic Python code to a neural network. Resulting architecture ended up using two neural networks, one for rendering and one for physics simulation. 
+
+We saw some issues and respective solutions: e.g. that `ConvTranspose2D` for rendering wasn't a best choice and that a combination of `Conv` and `PixelShuffler` layers worked better and in case of this project, manifested less artifacts. We also discussed the physics simulation aspect, ball movement stability issues and various failure modes. We saw that bidirectional mode for `LSTMs` helped with physics simulation stability.
+
+Even though rendering and physics is handled by the neural network processing, other parts of the functionality are still handled by a deterministic Python code.
+
+Primary goal of this paper: a working neural net clone of original game was met. However, there are various problems with the current approach. Requirements for dataset size, neural network parameter count, and training time are very high, compared to how simple the original game is.
+
+Even though the game is simple, sampling all the possible states in a balanced manner was still a problem that needed careful handling. However, today's frontier models (video generation models and playable world models) already shown that this problem is solvable. 
+
+`Nr_pong`'s approach is not a general one and is very ad hoc for just one game. Applying on similarly complex games should be feasible, but would still require some implementation and experimentation time. More complex games may require significant modifications or a different approach altogether.
+
+This article also outlined some possible solutions to problems described above and some avenues of possible future research.
+
+In the end, for me, the road was more important than the final product. I learned quite a lot about Python machine learning ecosystem, training dynamics, various problems and solutions and I hope that some of the experiences described here can also help other developers and researchers going along the similar path.
 
 # References
 
