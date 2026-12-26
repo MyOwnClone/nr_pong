@@ -1,4 +1,4 @@
-# NrPong - an arcade game as neural network
+# NrPong - an arcade game as a neural network
 ## On implementing the Pong game as a python application, using it to get a training dataset, then training two neural networks that replicate the visuals and behaviors of the game, manually*
 
 ***“Manually”** - means no coding agents or LLMs were involved in researching and making of this project. One exception is the occasional use of Google AI search and Duck Duck Go’s AI summary. All the code is hand written, the research, trial and errors were done by me personally. Note that this is also unrelated to all the recent AI game ports and clones. I made this project by first manually coding the Pong game myself, then generating training data from it and training the neural networks.
